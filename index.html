@@ -8,11 +8,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       width: 100vw; height: 100dvh; overflow: hidden;
-      background: #09090b; color: #f8fafc;
+      background: #140f12; color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif; touch-action: manipulation;
     }
     #app { position: relative; width: 100%; height: 100%; }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 
     body.revealing .top-bar,
     body.revealing .controls {
@@ -24,7 +24,7 @@
       position: fixed; inset: 0; z-index: 30;
       display: none; flex-direction: column; align-items: center; justify-content: center;
       gap: 12px; padding: 24px; cursor: pointer;
-      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16), rgba(9, 9, 11, 0.98) 68%);
+      background: radial-gradient(circle at 50% 42%, rgba(251, 146, 60, 0.22), rgba(20, 15, 18, 0.96) 72%);
     }
     .title-screen.show { display: flex; }
     .title-line {
@@ -35,25 +35,25 @@
     .title-line.visible { opacity: 1; transform: translateY(0) scale(1); }
     .title-kicker {
       font-size: 13px; font-weight: 900; letter-spacing: 0.38em;
-      color: #f4f4f5; border-bottom: 1px solid rgba(212, 175, 55, 0.55); padding-bottom: 6px;
+      color: #fef3c7; border-bottom: 2px solid rgba(250, 204, 21, 0.65); padding-bottom: 6px;
     }
     .title-main {
       font-size: clamp(28px, 6.2vw, 52px); font-weight: 900; letter-spacing: 0.1em;
-      color: #d4af37; text-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+      color: #facc15; text-shadow: 0 3px 0 #7c2d12, 0 0 24px rgba(250, 204, 21, 0.45);
       line-height: 1.15;
     }
     .title-sub {
-      font-size: 12px; font-weight: 800; letter-spacing: 0.24em; color: #a1a1aa;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.24em; color: #fde68a;
     }
     .title-cta {
       margin-top: 22px; font-size: 13px; font-weight: 900; letter-spacing: 0.18em;
-      color: #09090b; background: linear-gradient(180deg, #fef08a, #d4af37);
-      padding: 10px 26px; border-radius: 999px;
+      color: #1c1917; background: linear-gradient(180deg, #fef08a, #f59e0b);
+      padding: 10px 26px; border-radius: 999px; border: 2px solid #fef3c7;
       animation: pulseCta 1.5s ease-in-out infinite;
     }
     @keyframes pulseCta {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55); }
-      50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
     }
 
     /* 必殺技カットイン（主人公・ボス共通） */
@@ -71,7 +71,7 @@
       position: fixed; left: 0; right: 0; top: 32%; z-index: 25;
       pointer-events: none; opacity: 0; transform: translateX(100%) skewX(-12deg) scale(0.92);
       transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
-      background: linear-gradient(90deg, transparent, rgba(9,9,11,0.95) 14%, rgba(24,24,27,0.99) 50%, rgba(9,9,11,0.95) 86%, transparent);
+      background: linear-gradient(90deg, transparent, rgba(20,15,18,0.95) 14%, rgba(41,37,36,0.99) 50%, rgba(20,15,18,0.95) 86%, transparent);
       border-top: 3px solid #facc15; border-bottom: 3px solid #facc15;
       padding: 16px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       box-shadow: 0 0 36px rgba(0,0,0,0.85);
@@ -88,7 +88,7 @@
     }
     .cutin-tame { font-size: 10px; font-weight: 900; letter-spacing: 0.42em; color: #facc15; transform: skewX(12deg); }
     .cutin-row { display: flex; align-items: baseline; gap: 14px; transform: skewX(12deg); }
-    .cutin-char { font-size: 14px; font-weight: 900; color: #e4e4e7; letter-spacing: 0.22em; }
+    .cutin-char { font-size: 14px; font-weight: 900; color: #fef3c7; letter-spacing: 0.22em; }
     .cutin-skill { font-size: clamp(26px, 5.2vw, 44px); font-weight: 900; letter-spacing: 0.14em; text-shadow: 0 0 22px currentColor; }
 
     .top-bar {
@@ -98,30 +98,32 @@
     }
     .hud-box {
       display: flex; align-items: center; gap: 6px;
-      background: rgba(15, 15, 18, 0.9); border: 1px solid rgba(212, 175, 55, 0.55);
-      border-radius: 10px; padding: 6px 8px; min-width: 152px; backdrop-filter: blur(6px);
+      background: rgba(28, 25, 23, 0.9); border: 2px solid #d4af37;
+      border-radius: 10px; padding: 6px 8px; min-width: 152px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
     }
     .portrait-canvas {
       width: 40px; height: 40px; border-radius: 8px;
-      border: 1.5px solid #d4af37; background: #18181b; flex-shrink: 0;
+      border: 2px solid #facc15; background: #292524; flex-shrink: 0;
+      image-rendering: pixelated;
     }
     .hud-bars { flex: 1; min-width: 90px; }
     .label-row { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; margin-bottom: 2px; gap: 4px; }
-    .lv-badge { color: #d4af37; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 78px; }
-    .bar { width: 100%; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 2px; }
+    .lv-badge { color: #facc15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 78px; }
+    .bar { width: 100%; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.16); overflow: hidden; margin-bottom: 2px; border: 1px solid #09090b; }
     .bar:last-child { margin-bottom: 0; }
     .bar > i { display: block; height: 100%; transition: width 0.06s linear; }
     .hp-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
     .st-fill { background: linear-gradient(90deg, #ca8a04, #facc15); }
     .st-exhausted { background: #f43f5e !important; }
     .sp-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .xp-fill { background: #e4e4e7; }
+    .xp-fill { background: #fef08a; }
     .status-badge { font-size: 9px; font-weight: 800; color: #fda4af; min-height: 11px; }
 
     .right-actions { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
     .mini-btn {
-      background: rgba(15, 15, 18, 0.94); color: #f8fafc;
-      border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 8px;
+      background: rgba(28, 25, 23, 0.94); color: #fef3c7;
+      border: 2px solid #d4af37; border-radius: 8px;
       padding: 6px 9px; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
@@ -135,21 +137,22 @@
     .dpad-tri { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; }
     .dpad-bottom { display: flex; gap: 10px; }
     .btn {
-      width: 54px; height: 54px; border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.28); background: rgba(24,24,27,0.92);
-      color: #f8fafc; font-size: 15px; font-weight: 900; cursor: pointer;
+      width: 54px; height: 54px; border-radius: 12px;
+      border: 2px solid #d6d3d1; background: rgba(28,25,23,0.92);
+      color: #fef3c7; font-size: 15px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 3px 0 #09090b;
     }
-    .btn:active, .btn.active { transform: scale(0.95); border-color: #d4af37; }
-    .btn-grd { background: #27272a; border-color: rgba(255,255,255,0.45); font-size: 11px; }
-    .btn-grd.active { background: #3f3f46; border-color: #38bdf8; }
+    .btn:active, .btn.active { transform: translateY(2px) scale(0.96); border-color: #facc15; }
+    .btn-grd { background: #44403c; border-color: #a8a29e; font-size: 11px; }
+    .btn-grd.active { background: #57534e; border-color: #38bdf8; }
     .btn-sp {
       background: #0369a1; color: #e0f2fe; border-color: #38bdf8;
       width: 60px; height: 60px; font-size: 11px; opacity: 0.42;
     }
     .btn-sp.ready { opacity: 1; background: #0284c7; box-shadow: 0 0 14px rgba(56,189,248,0.85); }
     .btn-atk {
-      background: linear-gradient(180deg, #facc15, #d4af37); color: #09090b; border-color: #fef08a;
+      background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; border-color: #fef3c7;
       width: 70px; height: 70px; font-size: 14px;
     }
 
@@ -161,32 +164,32 @@
     }
 
     .overlay, .select-screen, .shop-screen {
-      position: fixed; inset: 0; background: rgba(9, 9, 11, 0.96);
+      position: fixed; inset: 0; background: rgba(20, 15, 18, 0.96);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       gap: 10px; padding: 14px 12px 20px; z-index: 20; overflow-y: auto;
     }
     .overlay.show, .select-screen.show, .shop-screen.show { display: flex; }
-    .title-gold { font-size: 23px; font-weight: 900; color: #d4af37; letter-spacing: 0.08em; margin-top: 2px; }
-    .sub-text { font-size: 11px; color: #d4d4d8; text-align: center; line-height: 1.45; }
+    .title-gold { font-size: 23px; font-weight: 900; color: #facc15; letter-spacing: 0.08em; margin-top: 2px; text-shadow: 0 2px 0 #7c2d12; }
+    .sub-text { font-size: 11px; color: #fde68a; text-align: center; line-height: 1.45; }
 
     .name-row {
       display: flex; align-items: center; gap: 8px; width: 100%; max-width: 580px;
-      background: #18181b; border: 1px solid rgba(212,175,55,0.5); border-radius: 10px; padding: 7px 10px;
+      background: #292524; border: 2px solid #d4af37; border-radius: 10px; padding: 7px 10px;
     }
-    .name-row label { font-size: 11px; font-weight: 800; color: #d4af37; white-space: nowrap; }
+    .name-row label { font-size: 11px; font-weight: 800; color: #facc15; white-space: nowrap; }
     .name-input {
-      flex: 1; background: #09090b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+      flex: 1; background: #1c1917; color: #fef3c7; border: 1px solid rgba(255,255,255,0.22);
       border-radius: 7px; padding: 7px 10px; font-size: 13px; font-weight: 700; outline: none;
       user-select: text; -webkit-user-select: text;
     }
-    .name-input:focus { border-color: #d4af37; }
+    .name-input:focus { border-color: #facc15; }
 
     .score-board {
       width: 100%; max-width: 580px;
-      background: #18181b; border: 1px solid rgba(212,175,55,0.45);
+      background: #292524; border: 2px solid rgba(212,175,55,0.65);
       border-radius: 10px; padding: 8px 10px; font-size: 11px;
     }
-    .score-board-title { color: #d4af37; font-weight: 900; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .score-board-title { color: #facc15; font-weight: 900; margin-bottom: 4px; display: flex; justify-content: space-between; }
     .score-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .score-row:last-child { border-bottom: none; }
     .score-me { color: #38bdf8; font-weight: 900; }
@@ -196,36 +199,36 @@
       gap: 7px; width: 100%; max-width: 640px;
     }
     .char-card {
-      background: #18181b; border: 2px solid rgba(255,255,255,0.22);
-      border-radius: 12px; padding: 7px; color: #f8fafc; text-align: center; cursor: pointer;
+      background: #292524; border: 2px solid rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 7px; color: #fef3c7; text-align: center; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .char-card.locked { opacity: 0.48; border-style: dashed; cursor: not-allowed; }
-    .char-card.selected { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37 inset; }
-    .card-face { width: 58px; height: 58px; border-radius: 10px; border: 1px solid rgba(212,175,55,0.45); }
-    .char-name { font-size: 12px; font-weight: 900; color: #d4af37; }
+    .char-card.selected { border-color: #facc15; box-shadow: 0 0 0 1px #facc15 inset; }
+    .card-face { width: 58px; height: 58px; border-radius: 10px; border: 2px solid rgba(250,204,21,0.55); image-rendering: pixelated; }
+    .char-name { font-size: 12px; font-weight: 900; color: #facc15; }
     .char-role { font-size: 9.5px; font-weight: 700; }
-    .char-spec { font-size: 8.5px; color: #cbd5e1; line-height: 1.25; }
+    .char-spec { font-size: 8.5px; color: #e7e5e4; line-height: 1.25; }
     .shop-grid {
       display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr));
       gap: 7px; width: 100%; max-width: 560px;
     }
     .shop-item {
-      background: #18181b; border: 1.5px solid rgba(212,175,55,0.45);
-      border-radius: 10px; padding: 8px; color: #f8fafc; text-align: left; cursor: pointer;
+      background: #292524; border: 2px solid rgba(212,175,55,0.55);
+      border-radius: 10px; padding: 8px; color: #fef3c7; text-align: left; cursor: pointer;
     }
     .shop-item:disabled { opacity: 0.45; cursor: default; }
-    .shop-item b { display: block; color: #d4af37; font-size: 11px; }
-    .shop-item span { display: block; font-size: 9.5px; color: #cbd5e1; margin-top: 2px; line-height: 1.25; }
+    .shop-item b { display: block; color: #facc15; font-size: 11px; }
+    .shop-item span { display: block; font-size: 9.5px; color: #e7e5e4; margin-top: 2px; line-height: 1.25; }
     .primary-btn {
-      padding: 10px 24px; border-radius: 10px; border: none;
-      background: linear-gradient(180deg, #facc15, #d4af37); color: #09090b; font-size: 14px; font-weight: 900; cursor: pointer;
+      padding: 10px 24px; border-radius: 10px; border: 2px solid #fef3c7;
+      background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; font-size: 14px; font-weight: 900; cursor: pointer;
       flex-shrink: 0;
     }
     .select-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .ghost-btn {
-      padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(212,175,55,0.55);
-      background: #18181b; color: #f4f4f5; font-size: 13px; font-weight: 800; cursor: pointer;
+      padding: 10px 16px; border-radius: 10px; border: 2px solid rgba(250,204,21,0.65);
+      background: #292524; color: #fef3c7; font-size: 13px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
@@ -567,9 +570,9 @@
 
       const CHAR_SPECS = {
         nopita: { name: "のぴた",   role: "バランス", speed: 255, atkBase: 11,   atkLv: 1.9, maxHpBase: 110, maxStBase: 100, stCost: 24, atkCooldown: 0.24, range: 118, regen: 26, dogi: "#f8fafc", belt: "#facc15", hair: "#1e293b", skin: "#fed7aa", muscle: 1.0 },
-        saneo:  { name: "さねお",   role: "スピード", speed: 345, atkBase: 8.5,  atkLv: 1.8, maxHpBase: 96,  maxStBase: 115, stCost: 17, atkCooldown: 0.15, range: 112, regen: 35, dogi: "#38bdf8", belt: "#fef08a", hair: "#1d4ed8", skin: "#fed7aa", muscle: 0.9 },
-        gyan:   { name: "Gやん",    role: "パワー",   speed: 205, atkBase: 15.5, atkLv: 2.6, maxHpBase: 145, maxStBase: 120, stCost: 34, atkCooldown: 0.36, range: 128, regen: 22, dogi: "#f97316", belt: "#09090b", hair: "#7c2d12", skin: "#c26d3a", muscle: 1.35 },
-        robo:   { name: "不動ロボ", role: "超兵器型", speed: 285, atkBase: 17,   atkLv: 2.8, maxHpBase: 165, maxStBase: 135, stCost: 22, atkCooldown: 0.20, range: 260, regen: 34, dogi: "#1e293b", belt: "#22d3ee", hair: "#334155", skin: "#94a3b8", muscle: 1.25 },
+        saneo:  { name: "さねお",   role: "スピード", speed: 345, atkBase: 8.5,  atkLv: 1.8, maxHpBase: 96,  maxStBase: 115, stCost: 17, atkCooldown: 0.15, range: 112, regen: 35, dogi: "#38bdf8", belt: "#facc15", hair: "#1d4ed8", skin: "#fed7aa", muscle: 0.9 },
+        gyan:   { name: "Gやん",    role: "パワー",   speed: 205, atkBase: 15.5, atkLv: 2.6, maxHpBase: 145, maxStBase: 120, stCost: 34, atkCooldown: 0.36, range: 128, regen: 22, dogi: "#f97316", belt: "#1c1917", hair: "#7c2d12", skin: "#f0b27a", muscle: 1.35 },
+        robo:   { name: "不動ロボ", role: "超兵器型", speed: 285, atkBase: 17,   atkLv: 2.8, maxHpBase: 165, maxStBase: 135, stCost: 22, atkCooldown: 0.20, range: 260, regen: 34, dogi: "#475569", belt: "#22d3ee", hair: "#334155", skin: "#94a3b8", muscle: 1.25 },
       };
 
       const ENEMY_ROSTER = [
@@ -809,87 +812,135 @@
       window.addEventListener("pagehide", saveRuntimeState);
       document.addEventListener("visibilitychange", () => { if (document.hidden) saveRuntimeState(); else resizeCanvas(); });
 
+      /* レトロドット絵風ポートレート描画 */
       function drawFacePortrait(targetCtx, key, w, h, flipX = false, stage = 1, transparentBg = false, flash = false) {
         if (!targetCtx) return;
         try {
-          targetCtx.save(); targetCtx.clearRect(0, 0, w, h);
+          targetCtx.save();
+          targetCtx.clearRect(0, 0, w, h);
           const s = Math.min(w, h) / 96;
-          targetCtx.translate(w / 2, h / 2 + 4 * s);
+          targetCtx.translate(w / 2, h / 2 + 6 * s);
           targetCtx.scale(s * (flipX ? -1 : 1), s);
-          targetCtx.lineWidth = 3.5; targetCtx.strokeStyle = "#09090b";
+          targetCtx.lineWidth = 3.2; targetCtx.strokeStyle = "#1c1917";
+
           if (!transparentBg) {
-            const bgMap = { nopita: "#1e293b", saneo: "#0f172a", gyan: "#431407", robo: "#082f49" };
-            targetCtx.fillStyle = bgMap[key] || "#2b0505"; targetCtx.fillRect(-52, -52, 104, 104);
+            const bgMap = { nopita: "#3b2f2f", saneo: "#1e3a5f", gyan: "#4a2511", robo: "#1e293b" };
+            targetCtx.fillStyle = bgMap[key] || "#3b1d24";
+            targetCtx.fillRect(-52, -52, 104, 104);
           }
-          const drawShoulders = (color, beltColor = "#facc15") => {
-            targetCtx.fillStyle = flash ? "#ffffff" : color;
-            targetCtx.beginPath(); targetCtx.roundRect(-31, 18, 62, 34, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = flash ? "#ffffff" : beltColor; targetCtx.fillRect(-30, 34, 60, 7);
-          };
-          const drawEyes = (eyeColor = "#09090b", glow = false) => {
-            if (glow && !flash) { targetCtx.shadowColor = eyeColor; targetCtx.shadowBlur = 8; }
+
+          const drawEyes = (eyeColor = "#0f172a", glow = false) => {
+            if (glow && !flash) { targetCtx.shadowColor = eyeColor; targetCtx.shadowBlur = 6; }
             targetCtx.fillStyle = "#ffffff";
-            targetCtx.beginPath(); targetCtx.roundRect(-19, -9, 14, 10, 3); targetCtx.roundRect(5, -9, 14, 10, 3); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = eyeColor; targetCtx.fillRect(-15, -7, 7, 6); targetCtx.fillRect(8, -7, 7, 6);
-            targetCtx.shadowBlur = 0; targetCtx.lineWidth = 4.2;
-            targetCtx.beginPath(); targetCtx.moveTo(-22, -16); targetCtx.lineTo(-4, -10); targetCtx.moveTo(22, -16); targetCtx.lineTo(4, -10); targetCtx.stroke();
-            targetCtx.lineWidth = 3.5;
+            targetCtx.fillRect(-18, -9, 13, 10); targetCtx.strokeRect(-18, -9, 13, 10);
+            targetCtx.fillRect(5, -9, 13, 10); targetCtx.strokeRect(5, -9, 13, 10);
+            targetCtx.fillStyle = eyeColor;
+            targetCtx.fillRect(-12, -7, 6, 7); targetCtx.fillRect(9, -7, 6, 7);
+            targetCtx.shadowBlur = 0;
+            // 凛々しい眉
+            targetCtx.fillStyle = "#1c1917";
+            targetCtx.beginPath();
+            targetCtx.moveTo(-21, -15); targetCtx.lineTo(-4, -10); targetCtx.lineTo(-4, -13); targetCtx.lineTo(-21, -18); targetCtx.closePath(); targetCtx.fill();
+            targetCtx.beginPath();
+            targetCtx.moveTo(21, -15); targetCtx.lineTo(4, -10); targetCtx.lineTo(4, -13); targetCtx.lineTo(21, -18); targetCtx.closePath(); targetCtx.fill();
           };
-          if (key === "robo") {
-            drawShoulders("#334155", "#22d3ee");
-            targetCtx.fillStyle = flash ? "#fff" : "#94a3b8"; targetCtx.beginPath(); targetCtx.roundRect(-27, -26, 54, 48, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#22d3ee"; targetCtx.beginPath(); targetCtx.moveTo(0, -44); targetCtx.lineTo(-8, -26); targetCtx.lineTo(8, -26); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#22d3ee", true);
-            targetCtx.fillStyle = "#0f172a"; targetCtx.fillRect(-16, 10, 32, 6);
-          } else if (key === "nopita") {
-            drawShoulders("#f8fafc", "#facc15");
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa"; targetCtx.beginPath(); targetCtx.ellipse(0, -2, 26, 27, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#1e293b"; targetCtx.beginPath(); targetCtx.arc(0, -12, 26, Math.PI, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#ffffff"; targetCtx.fillRect(-20, -11, 17, 13); targetCtx.strokeRect(-20, -11, 17, 13); targetCtx.fillRect(3, -11, 17, 13); targetCtx.strokeRect(3, -11, 17, 13);
-            targetCtx.fillStyle = "#09090b"; targetCtx.fillRect(-14, -7, 5, 5); targetCtx.fillRect(9, -7, 5, 5);
-            targetCtx.fillStyle = "#ef4444"; targetCtx.beginPath(); targetCtx.ellipse(0, 14, 9, 6, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+
+          if (key === "nopita") {
+            // 白道着＋黄帯の少年空手家（ドット絵風）
+            targetCtx.fillStyle = flash ? "#fff" : "#f8fafc";
+            targetCtx.fillRect(-24, 18, 48, 28); targetCtx.strokeRect(-24, 18, 48, 28);
+            targetCtx.fillStyle = "#facc15"; targetCtx.fillRect(-24, 34, 48, 7);
+            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
+            targetCtx.beginPath(); targetCtx.roundRect(-22, -20, 44, 40, 8); targetCtx.fill(); targetCtx.stroke();
+            // ツンツン黒髪
+            targetCtx.fillStyle = "#1c1917";
+            targetCtx.beginPath();
+            targetCtx.moveTo(-26, -6); targetCtx.lineTo(-28, -22); targetCtx.lineTo(-16, -26);
+            targetCtx.lineTo(-12, -38); targetCtx.lineTo(-2, -30); targetCtx.lineTo(6, -40);
+            targetCtx.lineTo(14, -28); targetCtx.lineTo(26, -24); targetCtx.lineTo(24, -6);
+            targetCtx.lineTo(18, -14); targetCtx.lineTo(6, -12); targetCtx.lineTo(-4, -16); targetCtx.lineTo(-16, -12);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            drawEyes("#0f172a", false);
+            targetCtx.fillStyle = "#ef4444"; targetCtx.fillRect(-6, 9, 12, 6); targetCtx.strokeRect(-6, 9, 12, 6);
           } else if (key === "saneo") {
-            drawShoulders("#38bdf8", "#fef08a");
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa"; targetCtx.beginPath(); targetCtx.ellipse(0, 1, 25, 25, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#1d4ed8"; targetCtx.beginPath(); targetCtx.moveTo(-36, -24); targetCtx.lineTo(25, -32); targetCtx.lineTo(29, -11); targetCtx.lineTo(-20, -13); targetCtx.lineTo(-33, -17); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#09090b", false);
-            targetCtx.fillStyle = "#ef4444"; targetCtx.beginPath(); targetCtx.ellipse(0, 14, 8, 5.5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            // 青道着＋青髪のスピード空手家
+            targetCtx.fillStyle = flash ? "#fff" : "#2563eb";
+            targetCtx.fillRect(-24, 18, 48, 28); targetCtx.strokeRect(-24, 18, 48, 28);
+            targetCtx.fillStyle = "#facc15"; targetCtx.fillRect(-24, 34, 48, 7);
+            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
+            targetCtx.beginPath(); targetCtx.roundRect(-21, -20, 42, 39, 8); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#1d4ed8";
+            targetCtx.beginPath();
+            targetCtx.moveTo(-24, -8); targetCtx.lineTo(-30, -24); targetCtx.lineTo(-10, -34);
+            targetCtx.lineTo(4, -38); targetCtx.lineTo(20, -32); targetCtx.lineTo(28, -16);
+            targetCtx.lineTo(20, -10); targetCtx.lineTo(8, -16); targetCtx.lineTo(-8, -14);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            drawEyes("#0f172a", false);
+            targetCtx.fillStyle = "#ef4444"; targetCtx.fillRect(-5, 9, 10, 5); targetCtx.strokeRect(-5, 9, 10, 5);
           } else if (key === "gyan") {
-            drawShoulders("#f97316", "#09090b");
-            targetCtx.fillStyle = flash ? "#fff" : "#c26d3a"; targetCtx.beginPath(); targetCtx.ellipse(0, -2, 29, 29, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#09090b", false);
-            targetCtx.fillStyle = "#ef4444"; targetCtx.beginPath(); targetCtx.ellipse(0, 15, 11, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            // オレンジ道着＋茶色逆立て髪のパワー型
+            targetCtx.fillStyle = flash ? "#fff" : "#f97316";
+            targetCtx.fillRect(-28, 18, 56, 28); targetCtx.strokeRect(-28, 18, 56, 28);
+            targetCtx.fillStyle = "#1c1917"; targetCtx.fillRect(-28, 34, 56, 7);
+            targetCtx.fillStyle = flash ? "#fff" : "#f0b27a";
+            targetCtx.beginPath(); targetCtx.roundRect(-25, -20, 50, 40, 8); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#7c2d12";
+            targetCtx.beginPath();
+            targetCtx.moveTo(-26, -12); targetCtx.lineTo(-22, -36); targetCtx.lineTo(-12, -28);
+            targetCtx.lineTo(-6, -42); targetCtx.lineTo(2, -28); targetCtx.lineTo(10, -40);
+            targetCtx.lineTo(18, -28); targetCtx.lineTo(26, -34); targetCtx.lineTo(26, -12);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            drawEyes("#0f172a", false);
+            targetCtx.fillStyle = "#ffffff"; targetCtx.fillRect(-10, 8, 20, 7); targetCtx.strokeRect(-10, 8, 20, 7);
+          } else if (key === "robo") {
+            // 青灰アーマー＆水色コアの不動ロボ
+            targetCtx.fillStyle = flash ? "#fff" : "#334155";
+            targetCtx.fillRect(-28, 18, 56, 28); targetCtx.strokeRect(-28, 18, 56, 28);
+            targetCtx.fillStyle = "#22d3ee"; targetCtx.fillRect(-8, 24, 16, 12);
+            targetCtx.fillStyle = flash ? "#fff" : "#64748b";
+            targetCtx.beginPath(); targetCtx.roundRect(-24, -24, 48, 44, 6); targetCtx.fill(); targetCtx.stroke();
+            // アンテナ
+            targetCtx.fillStyle = "#94a3b8";
+            targetCtx.fillRect(-28, -36, 7, 22); targetCtx.strokeRect(-28, -36, 7, 22);
+            targetCtx.fillRect(21, -36, 7, 22); targetCtx.strokeRect(21, -36, 7, 22);
+            targetCtx.fillStyle = "#0f172a"; targetCtx.fillRect(-19, -10, 38, 14);
+            targetCtx.fillStyle = "#22d3ee";
+            targetCtx.fillRect(-15, -6, 11, 6); targetCtx.fillRect(4, -6, 11, 6);
+            targetCtx.fillStyle = "#22d3ee"; targetCtx.fillRect(-4, -20, 8, 7);
           } else if (key === "dragon" || key === "goldDragon") {
-            targetCtx.fillStyle = flash ? "#fff" : (key === "goldDragon" ? "#b45309" : "#991b1b");
-            targetCtx.beginPath(); targetCtx.moveTo(-36, 12); targetCtx.lineTo(34, 4); targetCtx.lineTo(42, -16); targetCtx.lineTo(14, -22); targetCtx.lineTo(-22, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#facc15";
-            targetCtx.beginPath(); targetCtx.moveTo(-18, -16); targetCtx.lineTo(-34, -44); targetCtx.lineTo(-4, -24); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.beginPath(); targetCtx.moveTo(10, -20); targetCtx.lineTo(2, -46); targetCtx.lineTo(22, -22); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = flash ? "#fff" : (key === "goldDragon" ? "#b45309" : "#b91c1c");
+            targetCtx.beginPath(); targetCtx.moveTo(-26, 14); targetCtx.lineTo(28, 8); targetCtx.lineTo(36, -12); targetCtx.lineTo(10, -20); targetCtx.lineTo(-22, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#fef08a";
+            targetCtx.beginPath(); targetCtx.moveTo(-14, -14); targetCtx.lineTo(-28, -40); targetCtx.lineTo(-2, -20); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath(); targetCtx.moveTo(8, -18); targetCtx.lineTo(0, -42); targetCtx.lineTo(18, -20); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
             drawEyes("#facc15", true);
+          } else if (key === "giant" || key === "sumo") {
+            targetCtx.fillStyle = flash ? "#fff" : "#f0b27a";
+            targetCtx.beginPath(); targetCtx.roundRect(-28, -18, 56, 42, 10); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#1c1917"; targetCtx.fillRect(-26, -24, 52, 14); targetCtx.strokeRect(-26, -24, 52, 14);
+            drawEyes("#0f172a", false);
           } else if (key === "bomber") {
-            drawShoulders("#1f2937", "#ef4444");
-            targetCtx.fillStyle = flash ? "#fff" : "#111827"; targetCtx.beginPath(); targetCtx.arc(0, -2, 29, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#fb923c"; targetCtx.fillRect(-5, -38, 10, 12);
-            targetCtx.fillStyle = "#facc15"; targetCtx.beginPath(); targetCtx.arc(0, -40, 7, 0, Math.PI * 2); targetCtx.fill();
+            targetCtx.fillStyle = flash ? "#fff" : "#1f2937"; targetCtx.beginPath(); targetCtx.arc(0, -2, 26, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#fb923c"; targetCtx.fillRect(-4, -36, 8, 12);
+            targetCtx.fillStyle = "#facc15"; targetCtx.beginPath(); targetCtx.arc(0, -38, 6, 0, Math.PI * 2); targetCtx.fill();
             drawEyes("#fb923c", true);
           } else if (key === "matsuri") {
-            drawShoulders("#dc2626", "#facc15");
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa"; targetCtx.beginPath(); targetCtx.ellipse(0, 0, 27, 26, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#ef4444"; targetCtx.fillRect(-28, -18, 56, 11); targetCtx.strokeRect(-28, -18, 56, 11);
-            targetCtx.fillStyle = "#fef08a"; targetCtx.font = "900 10px sans-serif"; targetCtx.textAlign = "center"; targetCtx.fillText("祭", 0, -9);
-            drawEyes("#09090b", false);
-            targetCtx.fillStyle = "#ef4444"; targetCtx.beginPath(); targetCtx.ellipse(0, 14, 12, 7, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa"; targetCtx.beginPath(); targetCtx.roundRect(-24, -18, 48, 38, 8); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#dc2626"; targetCtx.fillRect(-26, -16, 52, 10); targetCtx.strokeRect(-26, -16, 52, 10);
+            drawEyes("#0f172a", false);
           } else if (key === "goddess") {
-            drawShoulders("#e0f2fe", "#facc15");
-            targetCtx.fillStyle = flash ? "#fff" : "#fef3c7"; targetCtx.beginPath(); targetCtx.ellipse(0, 0, 25, 27, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.strokeStyle = "#facc15"; targetCtx.lineWidth = 4; targetCtx.beginPath(); targetCtx.ellipse(0, -32, 22, 6, 0, 0, Math.PI * 2); targetCtx.stroke();
-            targetCtx.strokeStyle = "#09090b"; targetCtx.lineWidth = 3.5;
+            targetCtx.fillStyle = flash ? "#fff" : "#fef3c7"; targetCtx.beginPath(); targetCtx.roundRect(-22, -20, 44, 40, 8); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.strokeStyle = "#facc15"; targetCtx.lineWidth = 4; targetCtx.beginPath(); targetCtx.ellipse(0, -30, 20, 5, 0, 0, Math.PI * 2); targetCtx.stroke();
             drawEyes("#38bdf8", true);
           } else {
-            const hue = (stage * 47) % 360;
-            drawShoulders(`hsl(${hue}, 55%, 24%)`, "#facc15");
-            targetCtx.fillStyle = flash ? "#fff" : `hsl(${hue}, 60%, 38%)`; targetCtx.beginPath(); targetCtx.ellipse(0, 1, 28, 27, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#fef08a", true);
+            // 雑魚ファイター（黒装束＋ハチマキ）
+            targetCtx.fillStyle = flash ? "#fff" : "#1c1917";
+            targetCtx.fillRect(-24, 18, 48, 28); targetCtx.strokeRect(-24, 18, 48, 28);
+            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
+            targetCtx.beginPath(); targetCtx.roundRect(-21, -20, 42, 38, 8); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#292524"; targetCtx.fillRect(-23, -24, 46, 15); targetCtx.strokeRect(-23, -24, 46, 15);
+            targetCtx.fillStyle = "#57534e"; targetCtx.fillRect(-24, -12, 48, 6);
+            drawEyes("#0f172a", false);
           }
           targetCtx.restore();
         } catch {}
@@ -1368,49 +1419,117 @@
         }
       }
 
+      /* 夕暮れの和風道場・桜・松・鳥居・提灯・畳のステージ背景 */
       function drawStageBackground(w, h, groundY, stage, isBoss) {
+        // 1. 空のグラデーション（ボス戦は夕暮れ〜茜色）
+        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
         if (isBoss) {
-          const bg = ctx.createLinearGradient(0, 0, 0, groundY);
-          bg.addColorStop(0, "#09040a"); bg.addColorStop(0.55, "#2b0a18"); bg.addColorStop(1, "#450a0a");
-          ctx.fillStyle = bg; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-          ctx.save(); ctx.translate(w / 2, groundY * 0.48); ctx.fillStyle = "rgba(255,255,255,0.08)";
-          ctx.beginPath(); ctx.arc(0, -18, 72, 0, Math.PI * 2); ctx.fill();
-          ctx.fillRect(-38, 22, 76, 44);
-          ctx.fillStyle = "#18050d";
-          ctx.beginPath(); ctx.arc(-26, -16, 18, 0, Math.PI * 2); ctx.arc(26, -16, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(-10, 22); ctx.lineTo(10, 22); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "rgba(239,68,68,0.65)";
-          ctx.beginPath(); ctx.arc(-26, -16, 6 + Math.sin(flameTick * 6) * 2, 0, Math.PI * 2); ctx.arc(26, -16, 6 + Math.sin(flameTick * 6) * 2, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-          const fl = ctx.createLinearGradient(0, groundY, 0, h);
-          fl.addColorStop(0, "#3b0a12"); fl.addColorStop(1, "#090406");
-          ctx.fillStyle = fl; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-          ctx.fillStyle = "#ef4444"; ctx.fillRect(-20, groundY, w + 40, 4);
-          return;
+          sky.addColorStop(0, "#2d1a38"); sky.addColorStop(0.55, "#7c2d3f"); sky.addColorStop(1, "#c2410c");
+        } else {
+          sky.addColorStop(0, "#465878"); sky.addColorStop(0.5, "#8b7c95"); sky.addColorStop(1, "#dfb091");
         }
-        const theme = Math.floor((stage - 1) / 3) % 6;
-        const palettes = [
-          ["#11131a", "#27221d", "#3b281c", "#18100b", "#d4af37"],
-          ["#451a03", "#c2410c", "#292524", "#0c0a09", "#fb923c"],
-          ["#052e16", "#14532d", "#1c1917", "#09090b", "#4ade80"],
-          ["#0f172a", "#1e1b4b", "#18181b", "#09090b", "#38bdf8"],
-          ["#1e3a8a", "#93c5fd", "#cbd5e1", "#64748b", "#e0f2fe"],
-          ["#4c0519", "#881337", "#1f2937", "#030712", "#f472b6"],
-        ];
-        const p = palettes[theme];
-        const bg = ctx.createLinearGradient(0, 0, 0, groundY);
-        bg.addColorStop(0, p[0]); bg.addColorStop(1, p[1]);
-        ctx.fillStyle = bg; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-        ctx.fillStyle = "rgba(255,255,255,0.06)";
-        for (let gx = 50; gx < w; gx += 140) ctx.fillRect(gx, 0, 14, groundY);
-        const fl = ctx.createLinearGradient(0, groundY, 0, h);
-        fl.addColorStop(0, p[2]); fl.addColorStop(1, p[3]);
-        ctx.fillStyle = fl; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-        ctx.fillStyle = p[4]; ctx.fillRect(-20, groundY, w + 40, 4);
+        ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
+
+        // 雲
+        ctx.fillStyle = isBoss ? "rgba(253, 186, 116, 0.35)" : "rgba(245, 222, 198, 0.5)";
+        ctx.fillRect(w * 0.62, groundY * 0.14, 92, 12);
+        ctx.fillRect(w * 0.64, groundY * 0.10, 56, 10);
+        ctx.fillRect(w * 0.80, groundY * 0.22, 68, 10);
+
+        // 2. 右奥の桜と松の木
+        const sakuraX = w * 0.86, sakuraY = groundY * 0.42;
+        ctx.fillStyle = "#5c3d2e"; ctx.fillRect(sakuraX - 8, sakuraY + 10, 16, groundY - sakuraY);
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.arc(sakuraX, sakuraY, 46, 0, Math.PI * 2);
+        ctx.arc(sakuraX - 38, sakuraY + 12, 34, 0, Math.PI * 2);
+        ctx.arc(sakuraX + 36, sakuraY + 8, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fbcfe8";
+        ctx.beginPath();
+        ctx.arc(sakuraX - 10, sakuraY - 12, 24, 0, Math.PI * 2);
+        ctx.arc(sakuraX + 22, sakuraY - 4, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pineX = w * 0.67, pineY = groundY * 0.56;
+        ctx.fillStyle = "#4b3621"; ctx.fillRect(pineX - 6, pineY, 12, groundY - pineY);
+        ctx.fillStyle = "#3f6212";
+        ctx.fillRect(pineX - 34, pineY - 18, 68, 14);
+        ctx.fillRect(pineX - 24, pineY - 34, 48, 14);
+        ctx.fillStyle = "#65a30d";
+        ctx.fillRect(pineX - 28, pineY - 16, 56, 6);
+
+        // 3. 白壁と鳥居（奥中央）
+        ctx.fillStyle = "#e7e5e4"; ctx.fillRect(w * 0.54, groundY - 62, w * 0.5, 62);
+        ctx.fillStyle = "#57534e"; ctx.fillRect(w * 0.54, groundY - 68, w * 0.5, 8);
+        const toriiX = w * 0.57, toriiY = groundY - 98;
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillRect(toriiX - 28, toriiY + 12, 8, 86);
+        ctx.fillRect(toriiX + 20, toriiY + 12, 8, 86);
+        ctx.fillRect(toriiX - 42, toriiY, 84, 10);
+        ctx.fillRect(toriiX - 34, toriiY + 20, 68, 7);
+        ctx.fillStyle = "#1c1917"; ctx.fillRect(toriiX - 44, toriiY - 4, 88, 5);
+
+        // 4. 左側の和風道場（障子・瓦屋根・縁側）
+        const dojoW = Math.min(w * 0.60, 560);
+        const dojoTop = groundY - 155;
+        // 建物本体
+        ctx.fillStyle = "#785538"; ctx.fillRect(-10, dojoTop, dojoW, groundY - dojoTop);
+        // 障子
+        ctx.fillStyle = "#e6d8be";
+        for (let sx = 12; sx < dojoW - 36; sx += 56) {
+          ctx.fillRect(sx, dojoTop + 26, 38, 82);
+          ctx.strokeStyle = "#5c3d2e"; ctx.lineWidth = 2;
+          ctx.strokeRect(sx, dojoTop + 26, 38, 82);
+        }
+        // 縁側
+        ctx.fillStyle = "#92623a"; ctx.fillRect(-10, groundY - 22, dojoW + 14, 22);
+        ctx.strokeStyle = "#452c18"; ctx.lineWidth = 2; ctx.strokeRect(-10, groundY - 22, dojoW + 14, 22);
+        // 瓦屋根
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(-16, dojoTop + 6);
+        ctx.lineTo(dojoW * 0.12, dojoTop - 56);
+        ctx.lineTo(dojoW - 14, dojoTop - 42);
+        ctx.lineTo(dojoW + 24, dojoTop + 12);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 3; ctx.stroke();
+
+        // 5. 揺れる提灯
+        const sway = Math.sin(flameTick * 2.4) * 2;
+        for (const lx of [dojoW * 0.12, dojoW * 0.42, dojoW * 0.72, dojoW * 0.94]) {
+          const ly = dojoTop + 12;
+          ctx.fillStyle = "#1c1917"; ctx.fillRect(lx - 1, ly - 8, 2, 10);
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.roundRect(lx - 9 + sway * 0.5, ly, 18, 26, 7); ctx.fill();
+          ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        // 6. 畳の床（パース付き）
+        const tatami = ctx.createLinearGradient(0, groundY, 0, h);
+        tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
+        ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
+        // 畳の縁（縦線・横線）
+        ctx.strokeStyle = "#5c533b"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2);
+        ctx.moveTo(-20, groundY + (h - groundY) * 0.48); ctx.lineTo(w + 20, groundY + (h - groundY) * 0.48);
+        for (let i = 0; i <= 5; i++) {
+          const topX = (w / 5) * i;
+          const botX = topX + (topX - w / 2) * 0.25;
+          ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20);
+        }
+        ctx.stroke();
+
+        // ボス戦の赤い縁取り演出
+        if (isBoss) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+          ctx.fillRect(-20, groundY, w + 40, 5);
+        }
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
-        ctx.save(); ctx.scale(facing, 1); ctx.rotate(swing); ctx.lineWidth = 2.6; ctx.strokeStyle = "#09090b";
+        ctx.save(); ctx.scale(facing, 1); ctx.rotate(swing); ctx.lineWidth = 2.6; ctx.strokeStyle = "#1c1917";
         if (weapon === "shield") { ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.roundRect(4, -28, 18, 56, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#d4af37"; ctx.beginPath(); ctx.arc(13, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         else if (weapon === "snake") { const wave = Math.sin(flameTick * 18) * 7; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(20, -14 + wave, 36, 2 - wave); ctx.quadraticCurveTo(48, 10 + wave, 58, -4); ctx.stroke(); ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.ellipse(61, -4, 8, 5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         else if (weapon === "bomb") { ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(18, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(24, -12, 5, 0, Math.PI * 2); ctx.fill(); }
@@ -1421,13 +1540,13 @@
         else if (weapon === "sword" || weapon === "goldSword") { ctx.fillStyle = weapon === "goldSword" ? "#facc15" : "#e2e8f0"; ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(44, -2); ctx.lineTo(52, 0); ctx.lineTo(44, 2); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
         else if (weapon === "axe") { ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(22, -4); ctx.lineTo(38, -22); ctx.lineTo(44, 0); ctx.lineTo(38, 22); ctx.lineTo(22, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
         else if (weapon === "spear") { ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.moveTo(38, -7); ctx.lineTo(56, 0); ctx.lineTo(38, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-        else { ctx.fillStyle = weapon === "cucumber" ? "#22c55e" : "#78350f"; ctx.beginPath(); ctx.roundRect(0, -5, 34, 10, 4); ctx.fill(); ctx.stroke(); }
+        else { ctx.fillStyle = weapon === "cucumber" ? "#22c55e" : "#8b5a2b"; ctx.beginPath(); ctx.roundRect(0, -5, 36, 10, 4); ctx.fill(); ctx.stroke(); }
         ctx.restore();
       }
 
       function drawPlayer(x, y, facing) {
         const s = spec(), ex = isExhausted();
-        const scale = prog.charId === "robo" ? 1.14 : prog.charId === "gyan" ? 1.15 : prog.charId === "saneo" ? 0.96 : 1.0;
+        const scale = prog.charId === "robo" ? 1.14 : prog.charId === "gyan" ? 1.12 : prog.charId === "saneo" ? 0.96 : 1.0;
         const atkRatio = player.atkAnim > 0 ? Math.sin((1 - player.atkAnim / Math.max(0.01, player.atkDuration)) * Math.PI) : 0;
         const lean = atkRatio * (player.moveType === "lunge" || player.moveType === "special" ? 14 : 7) * facing;
         const fallRatio = player.defeated ? Math.min(1, 1 - player.defeatTimer / PLAYER_DEFEAT_DURATION) : 0;
@@ -1451,15 +1570,34 @@
           ctx.beginPath(); ctx.arc(0, -48, 22 + (0.56 - specialChargeTimer) * 75, 0, Math.PI * 2); ctx.stroke();
         }
 
-        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(0, 2, 26 * scale, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = "#09090b";
-        ctx.fillStyle = prog.charId === "robo" ? "#334155" : "#1e293b";
-        ctx.beginPath(); ctx.roundRect(-16 * scale, -24 * scale, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(4 * scale, -24 * scale, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = (ex || player.defeated) ? "#94a3b8" : s.dogi; ctx.beginPath(); ctx.roundRect(-20 * scale, -54 * scale, 40 * scale, 32 * scale, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = (ex || player.defeated) ? "#cbd5e1" : (prog.hasBlackBelt ? "#09090b" : s.belt); ctx.fillRect(-19 * scale, -30 * scale, 38 * scale, 7 * scale);
+        // 接地影
+        ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
+
+        // 脚（道着のズボンカラー）
+        ctx.fillStyle = prog.charId === "robo" ? "#334155" : prog.charId === "saneo" ? "#1d4ed8" : prog.charId === "gyan" ? "#ea580c" : "#f1f5f9";
+        ctx.beginPath(); ctx.roundRect(-17 * scale, -26 * scale, 13 * scale, 26 * scale, 4); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4 * scale, -26 * scale, 13 * scale, 26 * scale, 4); ctx.fill(); ctx.stroke();
+
+        // 胴体（道着）
+        ctx.fillStyle = (ex || player.defeated) ? "#94a3b8" : s.dogi;
+        ctx.beginPath(); ctx.roundRect(-21 * scale, -56 * scale, 42 * scale, 34 * scale, 6); ctx.fill(); ctx.stroke();
+
+        // 帯
+        ctx.fillStyle = (ex || player.defeated) ? "#cbd5e1" : (prog.hasBlackBelt ? "#1c1917" : s.belt);
+        ctx.fillRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
+        ctx.strokeRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
+
+        // 拳（パンチ時突き出し）
+        const punchExtend = atkRatio * 24;
+        ctx.fillStyle = prog.charId === "robo" ? "#22d3ee" : s.skin;
+        ctx.beginPath(); ctx.arc(facing * (22 * scale + punchExtend), -42 * scale, 7 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 頭部ポートレート
         drawFacePortrait(enemyHeadCtx, prog.charId, 128, 128, facing < 0, prog.level, true, false);
-        const headSize = 56 * scale; ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -54 * scale - headSize + 12 * scale, headSize, headSize);
+        const headSize = 58 * scale;
+        ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -56 * scale - headSize + 14 * scale, headSize, headSize);
+
         if (player.guarding && !ex && !player.defeated) {
           const jgWindow = (simTime - player.guardStartTime) <= (prog.hasBlackBelt ? 0.36 : 0.24);
           ctx.strokeStyle = jgWindow ? "#facc15" : "#38bdf8"; ctx.lineWidth = 4;
@@ -1470,17 +1608,17 @@
 
       function drawDragonBoss(e, flash, atkRatio) {
         const isGold = e.kind === "goldDragon";
-        const flap = Math.sin(e.bobPhase * 7.5) * 28, tailWave = Math.sin(e.bobPhase * 6) * 14;
-        ctx.save(); ctx.translate(e.x, e.y - 36 + Math.sin(e.bobPhase * 3.2) * 10);
-        ctx.strokeStyle = flash ? "#fff" : (isGold ? "#b45309" : "#991b1b"); ctx.lineWidth = 12;
-        ctx.beginPath(); ctx.moveTo(-e.facing * 24, 10); ctx.quadraticCurveTo(-e.facing * 72, -12 + tailWave, -e.facing * 98, 6 - tailWave); ctx.stroke();
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#92400e" : "#7f1d1d"); ctx.strokeStyle = "#09090b"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-e.facing * 8, -28); ctx.lineTo(-e.facing * 78, -74 + flap); ctx.lineTo(-e.facing * 56, -12 + flap * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#d97706" : "#b91c1c"); ctx.beginPath(); ctx.ellipse(0, 4, 46, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.save(); ctx.translate(e.facing * (44 + atkRatio * 20), -18);
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#b45309" : "#991b1b"); ctx.beginPath(); ctx.roundRect(-16, -24, 52, 30, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.moveTo(-6, -22); ctx.lineTo(-24, -48); ctx.lineTo(8, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(e.facing * 14, -10, 5, 0, Math.PI * 2); ctx.fill();
+        const flap = Math.sin(e.bobPhase * 7.5) * 24, tailWave = Math.sin(e.bobPhase * 6) * 12;
+        ctx.save(); ctx.translate(e.x, e.y - 36 + Math.sin(e.bobPhase * 3.2) * 8);
+        ctx.strokeStyle = flash ? "#fff" : (isGold ? "#b45309" : "#b91c1c"); ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(-e.facing * 24, 10); ctx.quadraticCurveTo(-e.facing * 68, -10 + tailWave, -e.facing * 92, 6 - tailWave); ctx.stroke();
+        ctx.fillStyle = flash ? "#fff" : (isGold ? "#92400e" : "#991b1b"); ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-e.facing * 8, -28); ctx.lineTo(-e.facing * 72, -68 + flap); ctx.lineTo(-e.facing * 52, -12 + flap * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = flash ? "#fff" : (isGold ? "#d97706" : "#dc2626"); ctx.beginPath(); ctx.ellipse(0, 4, 44, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(e.facing * (42 + atkRatio * 18), -18);
+        ctx.fillStyle = flash ? "#fff" : (isGold ? "#b45309" : "#dc2626"); ctx.beginPath(); ctx.roundRect(-16, -24, 52, 30, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.moveTo(-6, -22); ctx.lineTo(-22, -46); ctx.lineTo(8, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(e.facing * 14, -10, 5, 0, Math.PI * 2); ctx.fill();
         ctx.restore(); ctx.restore();
       }
 
@@ -1496,7 +1634,7 @@
           ctx.translate(-e.x, -e.y);
         }
         if (e.kind === "dragon" || e.kind === "goldDragon") { drawDragonBoss(e, flash, atkRatio); ctx.restore(); return; }
-        const scale = e.kind === "chibi" ? 0.85 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.2 : 1.04;
+        const scale = e.kind === "chibi" ? 0.88 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.24 : 1.04;
         const step = Math.sin(e.bobPhase * 8) * 3;
         ctx.save(); ctx.translate(e.x + atkRatio * 14 * e.facing, e.y);
         if (e.kind === "matsuri") {
@@ -1509,29 +1647,30 @@
           ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(0, -56, 48, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = "#09090b";
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
+        ctx.fillStyle = "#292524";
         ctx.beginPath(); ctx.roundRect(-17 * scale, -24 * scale + step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(5 * scale, -24 * scale - step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = flash ? "#fff" : (e.kind === "goddess" ? "#e0f2fe" : e.kind === "bomber" ? "#1f2937" : e.kind === "matsuri" ? "#dc2626" : "#450a0a");
-        ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#facc15"; ctx.fillRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
+        ctx.fillStyle = flash ? "#fff" : (e.kind === "giant" || e.kind === "sumo" ? "#f0b27a" : e.kind === "goddess" ? "#e0f2fe" : e.kind === "bomber" ? "#1f2937" : e.kind === "matsuri" ? "#dc2626" : "#292524");
+        ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = e.kind === "giant" ? "#57534e" : "#44403c"; ctx.fillRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
         const reach = atkRatio * 42;
-        ctx.fillStyle = flash ? "#fff" : "#450a0a"; ctx.beginPath(); ctx.roundRect(e.facing > 0 ? 6 * scale : -6 * scale - reach, -46 * scale, 14 + reach, 12, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = flash ? "#fff" : (e.kind === "giant" ? "#f0b27a" : "#292524");
+        ctx.beginPath(); ctx.roundRect(e.facing > 0 ? 6 * scale : -6 * scale - reach, -46 * scale, 14 + reach, 12, 6); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.translate(e.facing * (22 * scale + reach), -42 * scale); drawWeaponShape(e.weapon, e.facing, -0.45 + atkRatio * 1.25); ctx.restore();
         drawFacePortrait(enemyHeadCtx, e.kind, 128, 128, e.facing < 0, e.stage, true, flash);
-        const headSize = 58 * scale; ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -54 * scale - headSize + 12 * scale, headSize, headSize);
+        const headSize = 58 * scale; ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -54 * scale - headSize + 14 * scale, headSize, headSize);
         ctx.restore(); ctx.restore();
       }
 
       function drawWinBanner(w, h) {
         if (!winBanner.active) return;
-        ctx.save(); ctx.fillStyle = "rgba(9, 9, 11, 0.9)"; ctx.fillRect(0, h * 0.22, w, h * 0.48);
+        ctx.save(); ctx.fillStyle = "rgba(20, 15, 18, 0.9)"; ctx.fillRect(0, h * 0.22, w, h * 0.48);
         ctx.fillStyle = "#facc15"; ctx.fillRect(0, h * 0.22, w, 3); ctx.fillRect(0, h * 0.7, w, 3);
         ctx.textAlign = "center"; ctx.font = "900 44px system-ui, sans-serif"; ctx.fillText("YOU WIN", w / 2, h * 0.37);
         ctx.fillStyle = "#38bdf8"; ctx.font = "900 28px system-ui, sans-serif"; ctx.fillText(`SCORE +${winBanner.gained}  (EX +${winBanner.gainedXp})`, w / 2, h * 0.49);
-        ctx.fillStyle = "#e2e8f0"; ctx.font = "700 14px system-ui, sans-serif"; ctx.fillText(winBanner.breakdown, w / 2, h * 0.60); ctx.restore();
+        ctx.fillStyle = "#fef3c7"; ctx.font = "700 14px system-ui, sans-serif"; ctx.fillText(winBanner.breakdown, w / 2, h * 0.60); ctx.restore();
       }
 
       function drawFlameBackground(w, h, t) {
