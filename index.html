@@ -662,8 +662,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v25_awaken";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v25_awaken";
+      const STORAGE_KEY = "fudokai_kumite_v25_temple_bee";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v25_temple_bee";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       const defaultSave = {
@@ -1021,6 +1021,15 @@
             targetCtx.beginPath(); targetCtx.roundRect(-22, -20, 44, 40, 8); targetCtx.fill(); targetCtx.stroke();
             targetCtx.strokeStyle = "#facc15"; targetCtx.lineWidth = 4; targetCtx.beginPath(); targetCtx.ellipse(0, -30, 20, 5, 0, 0, Math.PI * 2); targetCtx.stroke();
             drawEyes("#38bdf8", true);
+          } else if (key === "bee") {
+            targetCtx.fillStyle = flash ? "#fff" : "#facc15";
+            targetCtx.beginPath(); targetCtx.roundRect(-22, -18, 44, 38, 10); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#1c1917";
+            targetCtx.fillRect(-24, -26, 48, 10); targetCtx.strokeRect(-24, -26, 48, 10);
+            targetCtx.fillStyle = "#facc15";
+            targetCtx.beginPath(); targetCtx.moveTo(-16, -26); targetCtx.lineTo(-22, -40); targetCtx.lineTo(-6, -26); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath(); targetCtx.moveTo(16, -26); targetCtx.lineTo(22, -40); targetCtx.lineTo(6, -26); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            drawEyes("#ef4444", true);
           } else {
             targetCtx.fillStyle = flash ? "#fff" : "#1c1917";
             targetCtx.fillRect(-24, 18, 48, 28); targetCtx.strokeRect(-24, 18, 48, 28);
@@ -1203,7 +1212,7 @@
         } else if (enemy.kind === "goddess") {
           for (let i = 0; i < 4 * countMul; i++) hazards.push({ type: "lightning", x: i === 0 ? player.x : 70 + Math.random() * (w - 140), y: groundY, vy: 0, warnTimer: 0.72, strikeTimer: 0.25, radius: 46, dmg: Math.round(enemy.atk * (enemy.awakened ? 1.25 : 1.15)), color: "#38bdf8" });
         } else {
-          for (let i = 0; i < 6 * countMul; i++) projectiles.push({ x: enemy.x, y: groundY - 40 - i * 16, vx: enemy.facing * (300 + i * 35), vy: 0, grav: 0, dmg: Math.round(enemy.atk * 0.62), color: "#facc15", fromPlayer: false, life: 2.0 });
+          for (let i = 0; i < 6 * countMul; i++) projectiles.push({ x: enemy.x, y: (enemy.y || groundY) - 24 - i * 14, vx: enemy.facing * (300 + i * 35), vy: 0, grav: 0, dmg: Math.round(enemy.atk * 0.62), color: "#facc15", fromPlayer: false, life: 2.0 });
         }
       }
 
@@ -1541,6 +1550,54 @@
           return;
         }
 
+        // 23〜24面：神殿風ステージ
+        if (stage >= 23) {
+          const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
+          templeSky.addColorStop(0, "#1e1b4b"); templeSky.addColorStop(0.55, "#4c1d95"); templeSky.addColorStop(1, "#d97706");
+          ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
+
+          // 祭壇の太陽・光輪
+          ctx.save();
+          ctx.translate(w * 0.5, groundY * 0.38);
+          ctx.fillStyle = "rgba(254, 240, 138, 0.18)";
+          ctx.beginPath(); ctx.arc(0, 0, 120 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+
+          // 神殿の柱（左右＋奥）
+          const cols = [0.10, 0.27, 0.73, 0.90];
+          for (const ratio of cols) {
+            const px = w * ratio;
+            const pillarGrad = ctx.createLinearGradient(px - 24, 0, px + 24, 0);
+            pillarGrad.addColorStop(0, "#78350f"); pillarGrad.addColorStop(0.5, "#f59e0b"); pillarGrad.addColorStop(1, "#451a03");
+            ctx.fillStyle = pillarGrad;
+            ctx.fillRect(px - 22, 0, 44, groundY);
+            ctx.fillStyle = "#fde68a";
+            ctx.fillRect(px - 28, groundY - 22, 56, 22);
+            ctx.fillRect(px - 28, 36, 56, 16);
+          }
+
+          // 神殿の梁・屋根飾り
+          ctx.fillStyle = "#292524";
+          ctx.fillRect(-20, 0, w + 40, 42);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-20, 40, w + 40, 6);
+
+          // 神殿床（大理石＆黄金ライン）
+          const floor = ctx.createLinearGradient(0, groundY, 0, h);
+          floor.addColorStop(0, "#57534e"); floor.addColorStop(1, "#1c1917");
+          ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
+          for (let i = 0; i <= 6; i++) {
+            const topX = (w / 6) * i;
+            const botX = topX + (topX - w / 2) * 0.35;
+            ctx.beginPath(); ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20); ctx.stroke();
+          }
+          return;
+        }
+
         if (isBoss && [5, 10, 15, 20].includes(stage)) {
           const skullBg = ctx.createLinearGradient(0, 0, 0, groundY);
           skullBg.addColorStop(0, "#140614"); skullBg.addColorStop(0.55, "#4c0519"); skullBg.addColorStop(1, "#1c1917");
@@ -1711,6 +1768,38 @@
         ctx.restore(); ctx.restore();
       }
 
+      function drawBeeMount(e, flash) {
+        const wingFlap = Math.sin(e.bobPhase * 28) * 16;
+        ctx.save();
+        ctx.translate(0, -10);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
+
+        // 羽
+        ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
+        ctx.beginPath(); ctx.ellipse(-6, -24 + wingFlap * 0.35, 24, 9 + Math.abs(wingFlap) * 0.25, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 針
+        ctx.fillStyle = "#1c1917";
+        ctx.beginPath(); ctx.moveTo(-e.facing * 38, -4); ctx.lineTo(-e.facing * 56, 4); ctx.lineTo(-e.facing * 38, 12); ctx.closePath(); ctx.fill();
+
+        // ハチの胴体（縞模様）
+        ctx.fillStyle = flash ? "#fff" : "#facc15";
+        ctx.beginPath(); ctx.ellipse(0, 4, 42, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1c1917";
+        for (const sx of [-18, -4, 10]) {
+          ctx.fillRect(sx - 4, -12, 8, 32);
+        }
+
+        // ハチの頭＆触角
+        ctx.fillStyle = flash ? "#fff" : "#f59e0b";
+        ctx.beginPath(); ctx.arc(e.facing * 36, 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(e.facing * 41, -1, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(e.facing * 42, -10); ctx.lineTo(e.facing * 52, -24); ctx.stroke();
+        ctx.restore();
+      }
+
       function drawEnemy(e) {
         if (!e.alive) return;
         const flash = e.hitFlash > 0, atkRatio = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / Math.max(0.01, e.atkDuration)) * Math.PI) : 0;
@@ -1737,17 +1826,23 @@
         const scale = e.kind === "chibi" ? 0.88 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.24 : 1.04;
         const step = Math.sin(e.bobPhase * 8) * 3;
         ctx.save(); ctx.translate(e.x + atkRatio * 14 * e.facing, e.y);
-        if (e.kind === "matsuri") {
+
+        if (e.kind === "bee") {
+          // 地面の影
+          ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 26, 38, 7, 0, 0, Math.PI * 2); ctx.fill();
+          drawBeeMount(e, flash);
+          ctx.translate(0, -34 + Math.sin(e.bobPhase * 6) * 4);
+        } else if (e.kind === "matsuri") {
           ctx.fillStyle = "#92400e"; ctx.fillRect(-52, -16, 104, 8); ctx.strokeRect(-52, -16, 104, 8);
           ctx.fillStyle = "#d4af37"; ctx.fillRect(-34, -36, 68, 22); ctx.strokeRect(-34, -36, 68, 22);
           ctx.translate(0, -24 + Math.sin(e.bobPhase * 10) * 4);
-        }
-        if (e.kind === "goddess") {
+        } else if (e.kind === "goddess") {
           ctx.translate(0, -20 + Math.sin(e.bobPhase * 4) * 8);
           ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(0, -56, 48, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
 
         ctx.fillStyle = e.kind === "kappa" ? "#16a34a" : e.kind === "sumo" ? "#f0b27a" : "#292524";
@@ -1766,6 +1861,7 @@
           : e.kind === "goddess" ? "#e0f2fe"
           : e.kind === "bomber" ? "#1f2937"
           : e.kind === "matsuri" ? "#dc2626"
+          : e.kind === "bee" ? "#eab308"
           : "#292524";
         ctx.fillStyle = bodyColor;
         ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
@@ -1883,8 +1979,15 @@
 
             enemy.bobPhase += dt; enemy.hitFlash = Math.max(0, enemy.hitFlash - dt); enemy.atkAnim = Math.max(0, enemy.atkAnim - dt);
             enemy.guardTimer = Math.max(0, enemy.guardTimer - dt); enemy.stunTimer = Math.max(0, enemy.stunTimer - dt); enemy.jumpCooldown = Math.max(0, enemy.jumpCooldown - dt);
-            enemy.vy += 1320 * dt; enemy.y += enemy.vy * dt;
-            if (enemy.y >= groundY) { enemy.y = groundY; enemy.vy = 0; }
+
+            if (enemy.kind === "bee" && enemy.alive && !enemy.defeated) {
+              const targetY = groundY - (enemy.awakened ? 62 : 46) + Math.sin(enemy.bobPhase * (enemy.awakened ? 5.2 : 3.6)) * 22;
+              enemy.y += (targetY - enemy.y) * Math.min(1, dt * 6);
+              enemy.vy = 0;
+            } else {
+              enemy.vy += 1320 * dt; enemy.y += enemy.vy * dt;
+              if (enemy.y >= groundY) { enemy.y = groundY; enemy.vy = 0; }
+            }
 
             if (enemy.defeated) {
               enemy.defeatTimer -= dt;
@@ -1915,7 +2018,10 @@
 
               if (enemy.aiState === "idle" && bossChargeTimer <= 0) {
                 enemy.facing = dx >= 0 ? 1 : -1;
-                if (isRangedEnemy) {
+                if (enemy.kind === "bee") {
+                  if (absDx < 165) enemy.x = Math.max(48, Math.min(w - 48, enemy.x - Math.sign(dx || 1) * enemy.speed * 0.9 * dt));
+                  else if (absDx > 310) enemy.x += Math.sign(dx) * enemy.speed * 0.85 * dt;
+                } else if (isRangedEnemy) {
                   if (absDx < 120 && enemy.jumpCooldown <= 0 && enemy.y >= groundY - 2) { enemy.aiState = "leapOver"; enemy.dashVx = Math.sign(dx || -1) * 340; enemy.vy = -560; enemy.stateTimer = 0.55; enemy.jumpCooldown = 2.0; }
                   else if (absDx < 220) enemy.x = Math.max(48, Math.min(w - 48, enemy.x - Math.sign(dx || 1) * enemy.speed * 0.95 * dt));
                   else if (absDx > 360) enemy.x += Math.sign(dx) * enemy.speed * 0.65 * dt;
@@ -1935,7 +2041,7 @@
                   else if (!isRangedEnemy && absDx < 160 && roll < 0.28) { enemy.guardTimer = 0.85; enemy.atkTimer = 0.65; addPopup(enemy.x, enemy.y - 115, "ガード!", "#38bdf8"); }
                   else if (roll < 0.24 || enemy.pattern === "dragonBoss") { enemy.aiState = "windup"; enemy.unblockable = true; enemy.stateTimer = enemy.awakened ? 0.44 : 0.58; enemy.dashVx = Math.sign(dx || -1) * (enemy.awakened ? 540 : 460); addPopup(enemy.x, enemy.y - 125, "赤溜め!", "#ef4444"); }
                   else if (enemy.pattern === "swordDouble") { enemy.aiState = "windup"; enemy.unblockable = false; enemy.stateTimer = 0.34; enemy.pendingCombo = enemy.stage >= 5 ? 3 : 2; }
-                  else if (isRangedEnemy) { enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24; const grav = enemy.pattern === "bowArc" ? 580 : 0, vy = enemy.pattern === "bowArc" ? -280 : 0; projectiles.push({ x: enemy.x + enemy.facing * 32, y: groundY - 60, vx: enemy.facing * 310, vy, grav, dmg: atkDmg, color: "#facc15", fromPlayer: false, life: 2.6 }); }
+                  else if (isRangedEnemy) { enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24; const grav = enemy.pattern === "bowArc" ? 580 : 0, vy = enemy.pattern === "bowArc" ? -280 : 0; projectiles.push({ x: enemy.x + enemy.facing * 32, y: enemy.y - 36, vx: enemy.facing * 325, vy, grav, dmg: atkDmg, color: "#facc15", fromPlayer: false, life: 2.6 }); }
                   else { enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24; if (absDx <= 115) damagePlayer(atkDmg); }
                 }
               } else if (enemy.aiState === "leapOver") { enemy.x = Math.max(48, Math.min(w - 48, enemy.x + enemy.dashVx * dt)); enemy.stateTimer -= dt; if (enemy.stateTimer <= 0 && enemy.y >= groundY - 2) { enemy.facing = player.x >= enemy.x ? 1 : -1; enemy.aiState = "idle"; enemy.atkTimer = Math.min(enemy.atkTimer, 0.45); } }
@@ -1959,7 +2065,7 @@
             for (let i = projectiles.length - 1; i >= 0; i--) {
               const p = projectiles[i]; p.vy += (p.grav || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
               if (p.fromPlayer) {
-                if (enemy.alive && !enemy.defeated && Math.abs(p.x - enemy.x) < 38) { enemy.hp = Math.max(0, enemy.hp - p.dmg); enemy.hitFlash = 0.12; player.special = Math.min(player.maxSpecial, player.special + 14); addSparks(enemy.x, enemy.y - 52, p.color || "#facc15", 10); addPopup(enemy.x, enemy.y - 95, `-${p.dmg}`, p.color || "#facc15"); checkBossAwaken(); checkEnemyDefeated(); projectiles.splice(i, 1); continue; }
+                if (enemy.alive && !enemy.defeated && Math.abs(p.x - enemy.x) < 42) { enemy.hp = Math.max(0, enemy.hp - p.dmg); enemy.hitFlash = 0.12; player.special = Math.min(player.maxSpecial, player.special + 14); addSparks(enemy.x, enemy.y - 52, p.color || "#facc15", 10); addPopup(enemy.x, enemy.y - 95, `-${p.dmg}`, p.color || "#facc15"); checkBossAwaken(); checkEnemyDefeated(); projectiles.splice(i, 1); continue; }
               } else if (Math.abs(p.x - player.x) < 28 && Math.abs(p.y - (player.y - 45)) < 55) { damagePlayer(p.dmg, p.color || "#facc15", false); projectiles.splice(i, 1); continue; }
               if (p.life <= 0 || p.x < -30 || p.x > w + 30 || p.y > groundY + 12) projectiles.splice(i, 1);
             }
