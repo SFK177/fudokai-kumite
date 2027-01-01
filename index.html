@@ -135,6 +135,11 @@
       pointer-events: none; z-index: 10;
     }
     .pad { display: flex; gap: 6px; pointer-events: auto; align-items: flex-end; flex-wrap: nowrap; }
+    .robo-atk-cluster { display: none; flex-direction: column; gap: 5px; align-items: flex-end; }
+    .robo-atk-row { display: flex; gap: 5px; }
+    body.is-robo .normal-atk-btn { display: none; }
+    body.is-robo .robo-atk-cluster { display: flex; }
+
     .dpad-tri { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; }
     .dpad-bottom { display: flex; gap: 10px; }
     .btn {
@@ -156,12 +161,20 @@
       background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; border-color: #fef3c7;
       width: 70px; height: 70px; font-size: 14px;
     }
+    .btn-robo-sub {
+      width: 62px; height: 42px; font-size: 10px; border-radius: 10px;
+    }
+    .btn-missile { background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; border-color: #fed7aa; }
+    .btn-laser   { background: linear-gradient(180deg, #22d3ee, #0284c7); color: #0f172a; border-color: #cffafe; }
+    .btn-rpunch  { background: linear-gradient(180deg, #fde047, #eab308); color: #1c1917; border-color: #fef3c7; width: 68px; height: 56px; font-size: 12px; }
 
     @media (orientation: landscape) {
       .controls { bottom: max(10px, env(safe-area-inset-bottom)); }
       .btn { width: 60px; height: 60px; }
       .btn-sp { width: 66px; height: 66px; }
       .btn-atk { width: 78px; height: 78px; }
+      .btn-robo-sub { width: 68px; height: 46px; }
+      .btn-rpunch { width: 74px; height: 62px; }
     }
 
     .overlay, .select-screen, .shop-screen {
@@ -221,16 +234,12 @@
     .shop-item:disabled { opacity: 0.45; cursor: default; }
     .shop-item b { display: block; color: #facc15; font-size: 11px; }
     .shop-item span { display: block; font-size: 9.5px; color: #e7e5e4; margin-top: 2px; line-height: 1.25; }
-    .sword-toggle-row {
-      display: flex; gap: 6px; margin-top: 6px;
-    }
+    .sword-toggle-row { display: flex; gap: 6px; margin-top: 6px; }
     .sword-toggle-btn {
       flex: 1; padding: 5px 6px; border-radius: 7px; font-size: 10px; font-weight: 900;
       border: 1px solid rgba(250,204,21,0.7); background: #1c1917; color: #fef3c7; cursor: pointer;
     }
-    .sword-toggle-btn.active {
-      background: #f59e0b; color: #1c1917; border-color: #fef3c7;
-    }
+    .sword-toggle-btn.active { background: #f59e0b; color: #1c1917; border-color: #fef3c7; }
     .primary-btn {
       padding: 10px 24px; border-radius: 10px; border: 2px solid #fef3c7;
       background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; font-size: 14px; font-weight: 900; cursor: pointer;
@@ -310,7 +319,14 @@
       </div>
       <div class="pad">
         <button id="guardBtn" class="btn btn-grd" type="button">ガード</button>
-        <button id="atkBtn" class="btn btn-atk" type="button">攻撃</button>
+        <button id="atkBtn" class="btn btn-atk normal-atk-btn" type="button">攻撃</button>
+        <div class="robo-atk-cluster">
+          <div class="robo-atk-row">
+            <button id="roboMissileBtn" class="btn btn-robo-sub btn-missile" type="button">ミサイル</button>
+            <button id="roboLaserBtn" class="btn btn-robo-sub btn-laser" type="button">レーザー</button>
+          </div>
+          <button id="roboPunchBtn" class="btn btn-rpunch" type="button">パンチ</button>
+        </div>
         <button id="spBtn" class="btn btn-sp" type="button">必殺</button>
       </div>
     </div>
@@ -322,7 +338,7 @@
         <input id="playerNameInput" class="name-input" type="text" maxlength="12" placeholder="名前を入力（例：タロウ）" />
       </div>
       <div class="sub-text">
-        全25面（5面ごとボス戦・HP50%で覚醒！）／ガード直前で「さばき」／ガード＋攻撃で「崩し蹴り」／→＋攻撃で「踏み込み突き」
+        全25面（5面ごとボス戦・HP50%で覚醒！）／攻撃ボタンでパンチ＆多彩なケリがランダム連携
       </div>
       <div class="score-board">
         <div class="score-board-title">
@@ -354,7 +370,7 @@
           <canvas class="card-face" data-face="robo" width="96" height="96"></canvas>
           <div class="char-name">不動ロボ</div>
           <div id="roboRole" class="char-role">25面クリア解放</div>
-          <div class="char-spec">ミサイル＆レーザー<br>必殺：波動不動砲</div>
+          <div class="char-spec">ミサイル/レーザー/パンチ<br>必殺：波動不動砲</div>
         </button>
       </div>
       <div class="select-actions">
@@ -608,7 +624,7 @@
         nopita: { name: "のぴた",   role: "バランス", speed: 255, atkBase: 11,   atkLv: 1.9, maxHpBase: 110, maxStBase: 100, stCost: 24, atkCooldown: 0.24, range: 118, regen: 26, dogi: "#f8fafc", belt: "#facc15", hair: "#1e293b", skin: "#fed7aa", muscle: 1.0 },
         saneo:  { name: "さねお",   role: "スピード", speed: 345, atkBase: 8.5,  atkLv: 1.8, maxHpBase: 96,  maxStBase: 115, stCost: 17, atkCooldown: 0.15, range: 112, regen: 35, dogi: "#38bdf8", belt: "#facc15", hair: "#1d4ed8", skin: "#fed7aa", muscle: 0.9 },
         gyan:   { name: "Gやん",    role: "パワー",   speed: 205, atkBase: 15.5, atkLv: 2.6, maxHpBase: 145, maxStBase: 120, stCost: 34, atkCooldown: 0.36, range: 128, regen: 22, dogi: "#f97316", belt: "#1c1917", hair: "#7c2d12", skin: "#f0b27a", muscle: 1.35 },
-        robo:   { name: "不動ロボ", role: "超兵器型", speed: 285, atkBase: 17,   atkLv: 2.8, maxHpBase: 165, maxStBase: 135, stCost: 22, atkCooldown: 0.20, range: 260, regen: 34, dogi: "#475569", belt: "#22d3ee", hair: "#334155", skin: "#94a3b8", muscle: 1.25 },
+        robo:   { name: "不動ロボ", role: "超兵器型", speed: 285, atkBase: 17,   atkLv: 2.8, maxHpBase: 165, maxStBase: 135, stCost: 22, atkCooldown: 0.20, range: 136, regen: 34, dogi: "#475569", belt: "#22d3ee", hair: "#334155", skin: "#94a3b8", muscle: 1.25 },
       };
 
       const ENEMY_ROSTER = [
@@ -662,8 +678,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v25_temple_bee";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v25_temple_bee";
+      const STORAGE_KEY = "fudokai_kumite_v26_ex_robo_moves";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v26_ex_robo_moves";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       const defaultSave = {
@@ -679,11 +695,30 @@
           const stage = Math.max(1, Math.min(TOTAL_STAGES, Number(raw.stage) || 1));
           const hasSword = Boolean(raw.hasSword);
           const swordEquipped = hasSword ? (typeof raw.swordEquipped === "boolean" ? raw.swordEquipped : true) : false;
-          return { ...defaultSave, ...raw, stage, hasSword, swordEquipped, charId: (charId === "robo" && !raw.unlockedRobo) ? "nopita" : charId };
+          return {
+            ...defaultSave,
+            ...raw,
+            xp: Math.max(0, Number(raw.xp) || 0),
+            level: Math.max(1, Number(raw.level) || 1),
+            nextXp: Math.max(50, Number(raw.nextXp) || 100),
+            stage,
+            hasSword,
+            swordEquipped,
+            charId: (charId === "robo" && !raw.unlockedRobo) ? "nopita" : charId,
+          };
         } catch { return { ...defaultSave }; }
       }
-      function writeSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch {} }
+      function writeSave() {
+        try {
+          prog.xp = Math.max(0, Number(prog.xp) || 0);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+        } catch {}
+      }
       function isSwordEquipped() { return Boolean(prog.hasSword && prog.swordEquipped); }
+
+      function syncCharBodyClass() {
+        document.body.classList.toggle("is-robo", prog.charId === "robo");
+      }
 
       function loadHallOfFame() {
         try {
@@ -697,6 +732,7 @@
       let hallOfFame = loadHallOfFame();
       const prog = loadSave();
       let selectedCharId = prog.charId;
+      syncCharBodyClass();
 
       function syncRoboCardUi() {
         const card = document.getElementById("roboCard");
@@ -789,6 +825,7 @@
         try {
           sessionStorage.setItem(RUNTIME_KEY, JSON.stringify({
             inSelect, inShop, gameOver,
+            progXp: prog.xp, progLevel: prog.level, progNextXp: prog.nextXp, progStage: prog.stage,
             playerHp: player.hp, playerSt: player.stamina, playerSp: player.special, playerX: player.x, playerDefeated: player.defeated,
             enemyHp: enemy.hp, enemyAlive: enemy.alive, enemyDefeated: enemy.defeated, enemyX: enemy.x, enemyAwakened: enemy.awakened,
             matchStats, winBanner, enemyReveal,
@@ -801,6 +838,9 @@
           const raw = JSON.parse(sessionStorage.getItem(RUNTIME_KEY));
           if (!raw) return false;
           inSelect = Boolean(raw.inSelect); inShop = Boolean(raw.inShop); gameOver = Boolean(raw.gameOver);
+          if (typeof raw.progXp === "number") prog.xp = Math.max(prog.xp, raw.progXp);
+          if (typeof raw.progLevel === "number") prog.level = Math.max(prog.level, raw.progLevel);
+          if (typeof raw.progNextXp === "number") prog.nextXp = Math.max(prog.nextXp, raw.progNextXp);
           if (typeof raw.playerHp === "number") player.hp = raw.playerHp;
           if (typeof raw.playerSt === "number") player.stamina = raw.playerSt;
           if (typeof raw.playerSp === "number") player.special = raw.playerSp;
@@ -836,8 +876,8 @@
       }
       window.addEventListener("resize", resizeCanvas);
       window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 80));
-      window.addEventListener("pagehide", saveRuntimeState);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) saveRuntimeState(); else resizeCanvas(); });
+      window.addEventListener("pagehide", () => { writeSave(); saveRuntimeState(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { writeSave(); saveRuntimeState(); } else resizeCanvas(); });
 
       function drawFacePortrait(targetCtx, key, w, h, flipX = false, stage = 1, transparentBg = false, flash = false) {
         if (!targetCtx) return;
@@ -1084,12 +1124,12 @@
       function gainXp(amount) {
         const add = Number(amount) || 0;
         if (add <= 0) return;
-        prog.xp += add;
+        prog.xp = (Number(prog.xp) || 0) + add;
         while (prog.xp >= prog.nextXp) {
           prog.xp -= prog.nextXp; prog.level += 1; prog.nextXp = Math.round(prog.nextXp * 1.25 + 25);
           syncStatsForLevel(false); addPopup(player.x, player.y - 115, `LV UP! Lv.${prog.level}`, "#facc15");
         }
-        writeSave(); updateHud();
+        writeSave(); saveRuntimeState(); updateHud();
       }
 
       function computeClearXp(stage, isBoss) {
@@ -1228,11 +1268,20 @@
           playTone(392, 0.14, "sawtooth", 0.1, 0); playTone(293, 0.18, "sawtooth", 0.1, 0.12); playTone(196, 0.28, "triangle", 0.11, 0.25);
           const sc = computeWinScore(); const gainedXp = computeClearXp(enemy.stage, enemy.boss);
           pendingWinPayload = { gained: sc.total, gainedXp, breakdown: sc.breakdown };
-          saveRuntimeState();
+          writeSave(); saveRuntimeState();
         }
       }
 
-      function tryAttack(isSpecial = false) {
+      const RANDOM_KARATE_MOVES = [
+        { type: "punch",      label: "正拳突き",  reachAdd: 0,  dmgMul: 1.00, knock: 22, color: "#facc15", slashY: 58, slashLen: 46 },
+        { type: "backfist",   label: "裏拳",      reachAdd: 6,  dmgMul: 1.05, knock: 26, color: "#fde047", slashY: 64, slashLen: 52 },
+        { type: "frontKick",  label: "前蹴り",    reachAdd: 22, dmgMul: 1.12, knock: 36, color: "#38bdf8", slashY: 46, slashLen: 60 },
+        { type: "highKick",   label: "ハイキック",reachAdd: 28, dmgMul: 1.20, knock: 40, color: "#f472b6", slashY: 72, slashLen: 70 },
+        { type: "roundKick",  label: "回し蹴り",  reachAdd: 26, dmgMul: 1.18, knock: 42, color: "#fb923c", slashY: 54, slashLen: 68 },
+        { type: "kneeKick",   label: "飛び膝蹴り",reachAdd: 18, dmgMul: 1.15, knock: 34, color: "#4ade80", slashY: 42, slashLen: 56 },
+      ];
+
+      function tryAttack(isSpecial = false, roboMode = null) {
         ensureAudio(); startBgm();
         if (titleScreen?.classList.contains("show") || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || specialChargeTimer > 0 || bossChargeTimer > 0 || player.defeated || !enemy.alive || enemy.defeated) return;
         if (isExhausted()) { addPopup(player.x, player.y - 95, "息切れ!", "#fda4af"); return; }
@@ -1246,7 +1295,7 @@
         const holdingForward = (player.facing > 0 && keys.right) || (player.facing < 0 && keys.left);
         const holdingAnyDir = keys.left || keys.right;
         const dist = Math.abs(enemy.x - player.x);
-        const isCrush = !isSpecial && !inAir && player.guarding && dist <= 135;
+        const isCrush = !isSpecial && !roboMode && !inAir && player.guarding && dist <= 135;
         if (!isSpecial) matchStats.atkPresses += 1;
 
         let reach = s.range + (equippedSword ? 32 : 0);
@@ -1262,19 +1311,26 @@
         }
 
         if (prog.charId === "robo") {
+          const mode = roboMode || "punch";
           if (player.stamina < s.stCost) { player.exhaustedTimer = Math.max(0.7, 1.45 - prog.tandenLv * 0.15); matchStats.exhaustedCount += 1; return; }
-          player.stamina -= s.stCost; player.atkCooldown = s.atkCooldown; player.atkAnim = 0.22; player.atkDuration = 0.22;
-          if (Math.random() < 0.5) {
-            projectiles.push({ x: player.x + player.facing * 36, y: player.y - 52, vx: player.facing * 760, vy: 0, grav: 0, dmg: Math.round(dmg * 1.25), color: "#22d3ee", fromPlayer: true, life: 0.65, shape: "laser" });
+          if (mode === "laser") {
+            player.stamina -= s.stCost; player.atkCooldown = s.atkCooldown; player.atkAnim = 0.22; player.atkDuration = 0.22; player.moveType = "laser";
+            projectiles.push({ x: player.x + player.facing * 36, y: player.y - 52, vx: player.facing * 780, vy: 0, grav: 0, dmg: Math.round(dmg * 1.28), color: "#22d3ee", fromPlayer: true, life: 0.65, shape: "laser" });
             addPopup(player.x, player.y - 102, "レーザー!", "#22d3ee"); playTone(980, 0.1, "sawtooth", 0.09);
-          } else {
-            projectiles.push({ x: player.x + player.facing * 36, y: player.y - 56, vx: player.facing * 430, vy: -120, grav: 240, dmg: Math.round(dmg * 1.35), color: "#f97316", fromPlayer: true, life: 1.4, shape: "missile" });
-            addPopup(player.x, player.y - 102, "ミサイル!", "#fb923c"); playTone(260, 0.14, "square", 0.09);
+            updateHud(); return;
           }
-          updateHud(); return;
-        }
-
-        if (isCrush) {
+          if (mode === "missile") {
+            player.stamina -= (s.stCost + 6); player.atkCooldown = s.atkCooldown + 0.10; player.atkAnim = 0.24; player.atkDuration = 0.24; player.moveType = "missile";
+            projectiles.push({ x: player.x + player.facing * 36, y: player.y - 56, vx: player.facing * 440, vy: -120, grav: 240, dmg: Math.round(dmg * 1.38), color: "#f97316", fromPlayer: true, life: 1.4, shape: "missile" });
+            addPopup(player.x, player.y - 102, "ミサイル!", "#fb923c"); playTone(260, 0.14, "square", 0.09);
+            updateHud(); return;
+          }
+          // ロボパンチ
+          player.stamina -= s.stCost; player.atkCooldown = s.atkCooldown; player.atkAnim = 0.22; player.atkDuration = 0.22; player.moveType = "punch";
+          reach += 28; dmg = Math.round(dmg * 1.32); knock = 44; recovery = 0.16;
+          addSlash(player.x + player.facing * 44, player.y - 54, player.facing, "#facc15", 66);
+          playTone(210, 0.09, "square", 0.09);
+        } else if (isCrush) {
           if (player.stamina < s.stCost + 10) { addPopup(player.x, player.y - 95, "スタミナ不足", "#f43f5e"); return; }
           player.stamina -= (s.stCost + 10); player.atkCooldown = s.atkCooldown + 0.14; player.atkAnim = 0.24; player.atkDuration = 0.24; player.moveType = "crush";
           reach = 142; dmg = Math.round(dmg * 1.12); knock = 38; recovery = 0.34;
@@ -1295,13 +1351,16 @@
         } else {
           if (player.stamina < s.stCost) { player.stamina = 0; player.exhaustedTimer = Math.max(0.7, 1.45 - prog.tandenLv * 0.15); matchStats.exhaustedCount += 1; triggerShake(6, 0.09); addPopup(player.x, player.y - 95, "スタミナ切れ!", "#f43f5e"); return; }
           player.stamina -= s.stCost; player.atkCooldown = s.atkCooldown; player.atkAnim = 0.20; player.atkDuration = 0.20;
-          const isKick = Math.random() < 0.5; player.moveType = isKick ? "kick" : "punch"; player.combo = (player.combo % 3) + 1;
-          player.x = Math.max(48, Math.min(window.innerWidth - 48, player.x + player.facing * (prog.charId === "saneo" ? 22 : 14)));
-          if (isKick) { reach += 16; dmg = Math.round(dmg * 1.12); knock = 30; }
+          const mv = RANDOM_KARATE_MOVES[Math.floor(Math.random() * RANDOM_KARATE_MOVES.length)];
+          player.moveType = mv.type; player.combo = (player.combo % 3) + 1;
+          player.x = Math.max(48, Math.min(window.innerWidth - 48, player.x + player.facing * (prog.charId === "saneo" ? 24 : 15)));
+          reach += mv.reachAdd;
+          dmg = Math.round(dmg * mv.dmgMul);
+          knock = mv.knock;
           if (player.combo === 3) dmg = Math.round(dmg * 1.18);
-          recovery = player.combo === 3 ? 0.30 : 0.14;
-          addSlash(player.x + player.facing * 38, player.y - (isKick ? 44 : 58), player.facing, isKick ? "#38bdf8" : "#facc15", isKick ? 62 : 48);
-          playTone(isKick ? 390 : 260 + player.combo * 45, 0.06, "triangle", 0.08);
+          recovery = player.combo === 3 ? 0.28 : 0.13;
+          addSlash(player.x + player.facing * 42, player.y - mv.slashY, player.facing, mv.color, mv.slashLen);
+          playTone(mv.type.includes("Kick") ? 420 + Math.random() * 110 : 250 + player.combo * 45, 0.07, "triangle", 0.08);
           if (prog.hasWaveSkill && player.combo === 3) projectiles.push({ x: player.x + player.facing * 36, y: player.y - 50, vx: player.facing * 360, vy: 0, grav: 0, dmg: Math.max(6, Math.round((s.atkBase + prog.powerLv * 2) * 0.75)), color: "#38bdf8", fromPlayer: true, life: 1.2 });
         }
 
@@ -1379,7 +1438,7 @@
         if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
         if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); tryJump(); }
         if (e.key === "Shift" || e.key === "s") { if (!keys.guard) player.guardStartTime = simTime; keys.guard = true; }
-        if (e.key === " " || e.key === "j" || e.key === "Enter") { e.preventDefault(); tryAttack(false); }
+        if (e.key === " " || e.key === "j" || e.key === "Enter") { e.preventDefault(); tryAttack(false, prog.charId === "robo" ? "punch" : null); }
         if (e.key === "k" || e.key === "u") tryAttack(true);
       });
       window.addEventListener("keyup", (e) => {
@@ -1397,6 +1456,9 @@
       bindHold("leftBtn", "left"); bindHold("rightBtn", "right"); bindHold("guardBtn", "guard");
       document.getElementById("jumpBtn")?.addEventListener("click", () => tryJump());
       document.getElementById("atkBtn")?.addEventListener("click", () => tryAttack(false));
+      document.getElementById("roboMissileBtn")?.addEventListener("click", () => tryAttack(false, "missile"));
+      document.getElementById("roboLaserBtn")?.addEventListener("click", () => tryAttack(false, "laser"));
+      document.getElementById("roboPunchBtn")?.addEventListener("click", () => tryAttack(false, "punch"));
       document.getElementById("spBtn")?.addEventListener("click", () => tryAttack(true));
 
       document.querySelectorAll(".char-card").forEach((card) => {
@@ -1406,7 +1468,7 @@
             alert(`${TOTAL_STAGES}面をクリアすると「不動ロボ」が解放されます！`);
             return;
           }
-          selectedCharId = cid; prog.charId = selectedCharId; writeSave(); syncStatsForLevel(true);
+          selectedCharId = cid; prog.charId = selectedCharId; syncCharBodyClass(); writeSave(); syncStatsForLevel(true);
           document.querySelectorAll(".char-card").forEach((c) => c.classList.toggle("selected", c === card));
           renderLeaderboard("leaderboardList"); updateHud();
         });
@@ -1452,7 +1514,7 @@
       document.getElementById("buySword")?.addEventListener("click", () => {
         if (prog.xp >= SHOP_COST.sword && !prog.hasSword) {
           prog.xp -= SHOP_COST.sword; prog.hasSword = true; prog.swordEquipped = true;
-          writeSave(); renderShopUi(); updateHud();
+          writeSave(); saveRuntimeState(); renderShopUi(); updateHud();
         }
       });
       document.getElementById("equipSwordBtn")?.addEventListener("click", () => {
@@ -1463,18 +1525,18 @@
         if (!prog.hasSword) return;
         prog.swordEquipped = false; writeSave(); renderShopUi(); updateHud();
       });
-      document.getElementById("buyJump")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.jump && !prog.hasDoubleJump) { prog.xp -= SHOP_COST.jump; prog.hasDoubleJump = true; writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buySkill")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.skill && !prog.hasWaveSkill) { prog.xp -= SHOP_COST.skill; prog.hasWaveSkill = true; writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buyPower")?.addEventListener("click", () => { const c = getShopCost("power"); if (prog.xp >= c) { prog.xp -= c; prog.powerLv += 1; syncStatsForLevel(true); writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buyHachimaki")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.hachimaki && !prog.hasHachimaki) { prog.xp -= SHOP_COST.hachimaki; prog.hasHachimaki = true; writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buyBlackBelt")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.blackBelt && !prog.hasBlackBelt) { prog.xp -= SHOP_COST.blackBelt; prog.hasBlackBelt = true; writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buyTanden")?.addEventListener("click", () => { const c = getShopCost("tanden"); if (prog.xp >= c) { prog.xp -= c; prog.tandenLv += 1; syncStatsForLevel(true); writeSave(); renderShopUi(); updateHud(); } });
-      document.getElementById("buyAmulet")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.amulet && !prog.hasAmulet) { prog.xp -= SHOP_COST.amulet; prog.hasAmulet = true; writeSave(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyJump")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.jump && !prog.hasDoubleJump) { prog.xp -= SHOP_COST.jump; prog.hasDoubleJump = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buySkill")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.skill && !prog.hasWaveSkill) { prog.xp -= SHOP_COST.skill; prog.hasWaveSkill = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyPower")?.addEventListener("click", () => { const c = getShopCost("power"); if (prog.xp >= c) { prog.xp -= c; prog.powerLv += 1; syncStatsForLevel(true); writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyHachimaki")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.hachimaki && !prog.hasHachimaki) { prog.xp -= SHOP_COST.hachimaki; prog.hasHachimaki = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyBlackBelt")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.blackBelt && !prog.hasBlackBelt) { prog.xp -= SHOP_COST.blackBelt; prog.hasBlackBelt = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyTanden")?.addEventListener("click", () => { const c = getShopCost("tanden"); if (prog.xp >= c) { prog.xp -= c; prog.tandenLv += 1; syncStatsForLevel(true); writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("buyAmulet")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.amulet && !prog.hasAmulet) { prog.xp -= SHOP_COST.amulet; prog.hasAmulet = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
 
       function startMatch(stage, withReveal = false) {
         ensureAudio(); startBgm();
         prog.playerName = (nameInput?.value || prog.playerName || "拳士").trim() || "拳士";
-        prog.charId = selectedCharId; prog.stage = stage; writeSave(); syncPlayerRecordToHallOfFame();
+        prog.charId = selectedCharId; syncCharBodyClass(); prog.stage = stage; writeSave(); syncPlayerRecordToHallOfFame();
         syncStatsForLevel(true); player.exhaustedTimer = 0; player.recoveryTimer = 0; player.special = 0; player.combo = 0; player.vy = 0; player.defeated = false; player.defeatTimer = 0;
         specialChargeTimer = 0; pendingSpecialCharId = null; bossChargeTimer = 0; pendingBossSpecial = false; bossAwakenFlashTimer = 0; pendingWinPayload = null; waveBeamTimer = 0;
         player.x = Math.max(60, window.innerWidth * 0.2);
@@ -1550,49 +1612,30 @@
           return;
         }
 
-        // 23〜24面：神殿風ステージ
         if (stage >= 23) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
           templeSky.addColorStop(0, "#1e1b4b"); templeSky.addColorStop(0.55, "#4c1d95"); templeSky.addColorStop(1, "#d97706");
           ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-
-          // 祭壇の太陽・光輪
-          ctx.save();
-          ctx.translate(w * 0.5, groundY * 0.38);
-          ctx.fillStyle = "rgba(254, 240, 138, 0.18)";
-          ctx.beginPath(); ctx.arc(0, 0, 120 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+          ctx.save(); ctx.translate(w * 0.5, groundY * 0.38);
+          ctx.fillStyle = "rgba(254, 240, 138, 0.18)"; ctx.beginPath(); ctx.arc(0, 0, 120 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
-
-          // 神殿の柱（左右＋奥）
-          const cols = [0.10, 0.27, 0.73, 0.90];
-          for (const ratio of cols) {
+          for (const ratio of [0.10, 0.27, 0.73, 0.90]) {
             const px = w * ratio;
             const pillarGrad = ctx.createLinearGradient(px - 24, 0, px + 24, 0);
             pillarGrad.addColorStop(0, "#78350f"); pillarGrad.addColorStop(0.5, "#f59e0b"); pillarGrad.addColorStop(1, "#451a03");
-            ctx.fillStyle = pillarGrad;
-            ctx.fillRect(px - 22, 0, 44, groundY);
-            ctx.fillStyle = "#fde68a";
-            ctx.fillRect(px - 28, groundY - 22, 56, 22);
-            ctx.fillRect(px - 28, 36, 56, 16);
+            ctx.fillStyle = pillarGrad; ctx.fillRect(px - 22, 0, 44, groundY);
+            ctx.fillStyle = "#fde68a"; ctx.fillRect(px - 28, groundY - 22, 56, 22); ctx.fillRect(px - 28, 36, 56, 16);
           }
-
-          // 神殿の梁・屋根飾り
-          ctx.fillStyle = "#292524";
-          ctx.fillRect(-20, 0, w + 40, 42);
-          ctx.fillStyle = "#facc15";
-          ctx.fillRect(-20, 40, w + 40, 6);
-
-          // 神殿床（大理石＆黄金ライン）
+          ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 42);
+          ctx.fillStyle = "#facc15"; ctx.fillRect(-20, 40, w + 40, 6);
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
           floor.addColorStop(0, "#57534e"); floor.addColorStop(1, "#1c1917");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
           ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
           for (let i = 0; i <= 6; i++) {
-            const topX = (w / 6) * i;
-            const botX = topX + (topX - w / 2) * 0.35;
+            const topX = (w / 6) * i; const botX = topX + (topX - w / 2) * 0.35;
             ctx.beginPath(); ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20); ctx.stroke();
           }
           return;
@@ -1625,48 +1668,11 @@
         const sky = ctx.createLinearGradient(0, 0, 0, groundY);
         sky.addColorStop(0, "#465878"); sky.addColorStop(0.5, "#8b7c95"); sky.addColorStop(1, "#dfb091");
         ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-        ctx.fillStyle = "rgba(245, 222, 198, 0.5)";
-        ctx.fillRect(w * 0.62, groundY * 0.14, 92, 12); ctx.fillRect(w * 0.64, groundY * 0.10, 56, 10); ctx.fillRect(w * 0.80, groundY * 0.22, 68, 10);
-        const sakuraX = w * 0.86, sakuraY = groundY * 0.42;
-        ctx.fillStyle = "#5c3d2e"; ctx.fillRect(sakuraX - 8, sakuraY + 10, 16, groundY - sakuraY);
-        ctx.fillStyle = "#f9a8d4";
-        ctx.beginPath(); ctx.arc(sakuraX, sakuraY, 46, 0, Math.PI * 2); ctx.arc(sakuraX - 38, sakuraY + 12, 34, 0, Math.PI * 2); ctx.arc(sakuraX + 36, sakuraY + 8, 38, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fbcfe8";
-        ctx.beginPath(); ctx.arc(sakuraX - 10, sakuraY - 12, 24, 0, Math.PI * 2); ctx.arc(sakuraX + 22, sakuraY - 4, 22, 0, Math.PI * 2); ctx.fill();
-        const pineX = w * 0.67, pineY = groundY * 0.56;
-        ctx.fillStyle = "#4b3621"; ctx.fillRect(pineX - 6, pineY, 12, groundY - pineY);
-        ctx.fillStyle = "#3f6212"; ctx.fillRect(pineX - 34, pineY - 18, 68, 14); ctx.fillRect(pineX - 24, pineY - 34, 48, 14);
-        ctx.fillStyle = "#65a30d"; ctx.fillRect(pineX - 28, pineY - 16, 56, 6);
-        ctx.fillStyle = "#e7e5e4"; ctx.fillRect(w * 0.54, groundY - 62, w * 0.5, 62);
-        ctx.fillStyle = "#57534e"; ctx.fillRect(w * 0.54, groundY - 68, w * 0.5, 8);
-        const toriiX = w * 0.57, toriiY = groundY - 98;
-        ctx.fillStyle = "#b91c1c";
-        ctx.fillRect(toriiX - 28, toriiY + 12, 8, 86); ctx.fillRect(toriiX + 20, toriiY + 12, 8, 86);
-        ctx.fillRect(toriiX - 42, toriiY, 84, 10); ctx.fillRect(toriiX - 34, toriiY + 20, 68, 7);
-        ctx.fillStyle = "#1c1917"; ctx.fillRect(toriiX - 44, toriiY - 4, 88, 5);
-        const dojoW = Math.min(w * 0.60, 560), dojoTop = groundY - 155;
-        ctx.fillStyle = "#785538"; ctx.fillRect(-10, dojoTop, dojoW, groundY - dojoTop);
-        ctx.fillStyle = "#e6d8be";
-        for (let sx = 12; sx < dojoW - 36; sx += 56) { ctx.fillRect(sx, dojoTop + 26, 38, 82); ctx.strokeStyle = "#5c3d2e"; ctx.lineWidth = 2; ctx.strokeRect(sx, dojoTop + 26, 38, 82); }
-        ctx.fillStyle = "#92623a"; ctx.fillRect(-10, groundY - 22, dojoW + 14, 22); ctx.strokeStyle = "#452c18"; ctx.lineWidth = 2; ctx.strokeRect(-10, groundY - 22, dojoW + 14, 22);
-        ctx.fillStyle = "#334155";
-        ctx.beginPath(); ctx.moveTo(-16, dojoTop + 6); ctx.lineTo(dojoW * 0.12, dojoTop - 56); ctx.lineTo(dojoW - 14, dojoTop - 42); ctx.lineTo(dojoW + 24, dojoTop + 12); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 3; ctx.stroke();
-        const sway = Math.sin(flameTick * 2.4) * 2;
-        for (const lx of [dojoW * 0.12, dojoW * 0.42, dojoW * 0.72, dojoW * 0.94]) {
-          const ly = dojoTop + 12; ctx.fillStyle = "#1c1917"; ctx.fillRect(lx - 1, ly - 8, 2, 10);
-          ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.roundRect(lx - 9 + sway * 0.5, ly, 18, 26, 7); ctx.fill();
-          ctx.strokeStyle = "#b45309"; ctx.lineWidth = 2; ctx.stroke();
-        }
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
         ctx.strokeStyle = "#5c533b"; ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2);
-        ctx.moveTo(-20, groundY + (h - groundY) * 0.48); ctx.lineTo(w + 20, groundY + (h - groundY) * 0.48);
-        for (let i = 0; i <= 5; i++) { const topX = (w / 5) * i; const botX = topX + (topX - w / 2) * 0.25; ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20); }
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
@@ -1689,6 +1695,7 @@
         const equippedSword = isSwordEquipped();
         const scale = prog.charId === "robo" ? 1.14 : prog.charId === "gyan" ? 1.12 : prog.charId === "saneo" ? 0.96 : 1.0;
         const atkRatio = player.atkAnim > 0 ? Math.sin((1 - player.atkAnim / Math.max(0.01, player.atkDuration)) * Math.PI) : 0;
+        const isKickMove = ["frontKick", "highKick", "roundKick", "kneeKick", "jumpKick", "crush"].includes(player.moveType);
         const lean = atkRatio * (player.moveType === "lunge" || player.moveType === "special" ? 14 : 7) * facing;
         const fallRatio = player.defeated ? Math.min(1, 1 - player.defeatTimer / PLAYER_DEFEAT_DURATION) : 0;
 
@@ -1709,22 +1716,22 @@
         ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
 
+        // 脚（蹴り技の時は前脚を伸ばす）
+        const legExt = isKickMove ? atkRatio * 34 : 0;
+        const legLift = player.moveType === "highKick" ? -28 * atkRatio : player.moveType === "roundKick" ? -18 * atkRatio : -8 * atkRatio;
         ctx.fillStyle = prog.charId === "robo" ? "#334155" : prog.charId === "saneo" ? "#1d4ed8" : prog.charId === "gyan" ? "#ea580c" : "#f1f5f9";
         ctx.beginPath(); ctx.roundRect(-17 * scale, -26 * scale, 13 * scale, 26 * scale, 4); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(4 * scale, -26 * scale, 13 * scale, 26 * scale, 4); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4 * scale, -26 * scale + legLift, 13 * scale + legExt, 26 * scale, 4); ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = (ex || player.defeated) ? "#94a3b8" : s.dogi;
         ctx.beginPath(); ctx.roundRect(-21 * scale, -56 * scale, 42 * scale, 34 * scale, 6); ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = (ex || player.defeated) ? "#cbd5e1" : (prog.hasBlackBelt ? "#1c1917" : s.belt);
         ctx.fillRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
-        ctx.strokeStyle = prog.powerLv > 0 ? "#facc15" : "#1c1917"; ctx.strokeRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale); ctx.strokeStyle = "#1c1917";
 
-        if (prog.hasAmulet) { ctx.fillStyle = "#fef08a"; ctx.fillRect(-facing * 14 * scale, -24 * scale, 8, 13); ctx.strokeRect(-facing * 14 * scale, -24 * scale, 8, 13); ctx.fillStyle = "#dc2626"; ctx.fillRect(-facing * 12 * scale, -20 * scale, 4, 5); }
-
-        const punchExtend = atkRatio * 24;
+        const punchExtend = isKickMove ? 0 : atkRatio * 26;
         const handX = facing * (22 * scale + punchExtend);
-        const handY = -42 * scale;
+        const handY = player.moveType === "backfist" ? -56 * scale : -42 * scale;
         ctx.fillStyle = prog.charId === "robo" ? "#22d3ee" : s.skin;
         ctx.beginPath(); ctx.arc(handX, handY, 7 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
@@ -1770,33 +1777,13 @@
 
       function drawBeeMount(e, flash) {
         const wingFlap = Math.sin(e.bobPhase * 28) * 16;
-        ctx.save();
-        ctx.translate(0, -10);
-        ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
-
-        // 羽
+        ctx.save(); ctx.translate(0, -10); ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
         ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
         ctx.beginPath(); ctx.ellipse(-6, -24 + wingFlap * 0.35, 24, 9 + Math.abs(wingFlap) * 0.25, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // 針
-        ctx.fillStyle = "#1c1917";
-        ctx.beginPath(); ctx.moveTo(-e.facing * 38, -4); ctx.lineTo(-e.facing * 56, 4); ctx.lineTo(-e.facing * 38, 12); ctx.closePath(); ctx.fill();
-
-        // ハチの胴体（縞模様）
-        ctx.fillStyle = flash ? "#fff" : "#facc15";
-        ctx.beginPath(); ctx.ellipse(0, 4, 42, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1c1917";
-        for (const sx of [-18, -4, 10]) {
-          ctx.fillRect(sx - 4, -12, 8, 32);
-        }
-
-        // ハチの頭＆触角
-        ctx.fillStyle = flash ? "#fff" : "#f59e0b";
-        ctx.beginPath(); ctx.arc(e.facing * 36, 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath(); ctx.arc(e.facing * 41, -1, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(e.facing * 42, -10); ctx.lineTo(e.facing * 52, -24); ctx.stroke();
+        ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.moveTo(-e.facing * 38, -4); ctx.lineTo(-e.facing * 56, 4); ctx.lineTo(-e.facing * 38, 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = flash ? "#fff" : "#facc15"; ctx.beginPath(); ctx.ellipse(0, 4, 42, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1c1917"; for (const sx of [-18, -4, 10]) ctx.fillRect(sx - 4, -12, 8, 32);
+        ctx.fillStyle = flash ? "#fff" : "#f59e0b"; ctx.beginPath(); ctx.arc(e.facing * 36, 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
@@ -1813,14 +1800,8 @@
         }
         if (e.awakened && !e.defeated) {
           const awMeta = BOSS_AWAKEN_META[e.kind] || { color: "#fb7185" };
-          ctx.save();
-          ctx.strokeStyle = awMeta.color;
-          ctx.lineWidth = 4;
-          ctx.globalAlpha = 0.72 + Math.sin(flameTick * 16) * 0.22;
-          ctx.beginPath();
-          ctx.arc(e.x, e.y - 52, 54 + Math.sin(flameTick * 14) * 5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = awMeta.color; ctx.lineWidth = 4; ctx.globalAlpha = 0.72 + Math.sin(flameTick * 16) * 0.22;
+          ctx.beginPath(); ctx.arc(e.x, e.y - 52, 54 + Math.sin(flameTick * 14) * 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
         if (e.kind === "dragon" || e.kind === "goldDragon") { drawDragonBoss(e, flash, atkRatio); ctx.restore(); return; }
         const scale = e.kind === "chibi" ? 0.88 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.24 : 1.04;
@@ -1828,7 +1809,6 @@
         ctx.save(); ctx.translate(e.x + atkRatio * 14 * e.facing, e.y);
 
         if (e.kind === "bee") {
-          // 地面の影
           ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 26, 38, 7, 0, 0, Math.PI * 2); ctx.fill();
           drawBeeMount(e, flash);
           ctx.translate(0, -34 + Math.sin(e.bobPhase * 6) * 4);
@@ -1838,8 +1818,7 @@
           ctx.translate(0, -24 + Math.sin(e.bobPhase * 10) * 4);
         } else if (e.kind === "goddess") {
           ctx.translate(0, -20 + Math.sin(e.bobPhase * 4) * 8);
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.arc(0, -56, 48, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -56, 48, 0, Math.PI * 2); ctx.stroke();
         } else {
           ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         }
@@ -1849,34 +1828,11 @@
         ctx.beginPath(); ctx.roundRect(-17 * scale, -24 * scale + step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(5 * scale, -24 * scale - step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
 
-        const bodyColor = flash ? "#fff"
-          : e.kind === "kappa" ? "#16a34a"
-          : e.kind === "pirate" ? "#7f1d1d"
-          : e.kind === "sumo" ? "#f0b27a"
-          : e.kind === "samurai" ? "#334155"
-          : e.kind === "tengu" ? "#1c1917"
-          : e.kind === "oni" ? "#991b1b"
-          : e.kind === "wizard" ? "#4c1d95"
-          : e.kind === "giant" ? "#f0b27a"
-          : e.kind === "goddess" ? "#e0f2fe"
-          : e.kind === "bomber" ? "#1f2937"
-          : e.kind === "matsuri" ? "#dc2626"
-          : e.kind === "bee" ? "#eab308"
-          : "#292524";
-        ctx.fillStyle = bodyColor;
-        ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
-
-        if (e.kind === "kappa") {
-          ctx.fillStyle = "#a16207"; ctx.beginPath(); ctx.arc(-e.facing * 18 * scale, -38 * scale, 12 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else if (e.kind === "sumo") {
-          ctx.fillStyle = "#1e3a8a"; ctx.fillRect(-21 * scale, -34 * scale, 42 * scale, 12 * scale); ctx.strokeRect(-21 * scale, -34 * scale, 42 * scale, 12 * scale);
-          ctx.fillStyle = "#fef3c7"; ctx.fillRect(-21 * scale, -36 * scale, 42 * scale, 5 * scale);
-        } else {
-          ctx.fillStyle = e.kind === "giant" ? "#57534e" : "#44403c"; ctx.fillRect(-20 * scale, -30 * scale, 40 * scale, 7 * scale);
-        }
+        const bodyColor = flash ? "#fff" : e.kind === "kappa" ? "#16a34a" : e.kind === "pirate" ? "#7f1d1d" : e.kind === "sumo" ? "#f0b27a" : e.kind === "samurai" ? "#334155" : e.kind === "tengu" ? "#1c1917" : e.kind === "oni" ? "#991b1b" : e.kind === "wizard" ? "#4c1d95" : e.kind === "giant" ? "#f0b27a" : e.kind === "goddess" ? "#e0f2fe" : e.kind === "bomber" ? "#1f2937" : e.kind === "matsuri" ? "#dc2626" : e.kind === "bee" ? "#eab308" : "#292524";
+        ctx.fillStyle = bodyColor; ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
 
         const reach = atkRatio * 42;
-        ctx.fillStyle = flash ? "#fff" : (e.kind === "kappa" ? "#16a34a" : (e.kind === "giant" || e.kind === "sumo") ? "#f0b27a" : "#292524");
+        ctx.fillStyle = flash ? "#fff" : bodyColor;
         ctx.beginPath(); ctx.roundRect(e.facing > 0 ? 6 * scale : -6 * scale - reach, -46 * scale, 14 + reach, 12, 6); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.translate(e.facing * (22 * scale + reach), -42 * scale); drawWeaponShape(e.weapon, e.facing, -0.45 + atkRatio * 1.25); ctx.restore();
         drawFacePortrait(enemyHeadCtx, e.kind, 128, 128, e.facing < 0, e.stage, true, flash);
@@ -2082,10 +2038,7 @@
           drawStageBackground(w, h, groundY, enemy.stage, enemy.boss);
 
           if (bossAwakenFlashTimer > 0) {
-            ctx.save();
-            ctx.fillStyle = `rgba(239, 68, 68, ${Math.min(0.32, bossAwakenFlashTimer * 0.35)})`;
-            ctx.fillRect(-20, -20, w + 40, h + 40);
-            ctx.restore();
+            ctx.save(); ctx.fillStyle = `rgba(239, 68, 68, ${Math.min(0.32, bossAwakenFlashTimer * 0.35)})`; ctx.fillRect(-20, -20, w + 40, h + 40); ctx.restore();
           }
 
           if (waveBeamTimer > 0) {
