@@ -678,8 +678,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v26_ex_robo_moves";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v26_ex_robo_moves";
+      const STORAGE_KEY = "fudokai_kumite_v27_wa_bg";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v27_wa_bg";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       const defaultSave = {
@@ -1325,7 +1325,6 @@
             addPopup(player.x, player.y - 102, "ミサイル!", "#fb923c"); playTone(260, 0.14, "square", 0.09);
             updateHud(); return;
           }
-          // ロボパンチ
           player.stamina -= s.stCost; player.atkCooldown = s.atkCooldown; player.atkAnim = 0.22; player.atkDuration = 0.22; player.moveType = "punch";
           reach += 28; dmg = Math.round(dmg * 1.32); knock = 44; recovery = 0.16;
           addSlash(player.x + player.facing * 44, player.y - 54, player.facing, "#facc15", 66);
@@ -1595,6 +1594,7 @@
       }
 
       function drawStageBackground(w, h, groundY, stage, isBoss) {
+        // 最終25面（既存のまま）
         if (stage === TOTAL_STAGES) {
           const divine = ctx.createLinearGradient(0, 0, 0, groundY);
           divine.addColorStop(0, "#fef9c3"); divine.addColorStop(0.5, "#f59e0b"); divine.addColorStop(1, "#78350f");
@@ -1612,35 +1612,59 @@
           return;
         }
 
-        if (stage >= 23) {
+        // 23〜24面：神殿風
+        if (stage === 23 || stage === 24) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
-          templeSky.addColorStop(0, "#1e1b4b"); templeSky.addColorStop(0.55, "#4c1d95"); templeSky.addColorStop(1, "#d97706");
+          templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#172554");
+          templeSky.addColorStop(0.52, stage === 23 ? "#4c1d95" : "#1d4ed8");
+          templeSky.addColorStop(1, "#d97706");
           ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-          ctx.save(); ctx.translate(w * 0.5, groundY * 0.38);
-          ctx.fillStyle = "rgba(254, 240, 138, 0.18)"; ctx.beginPath(); ctx.arc(0, 0, 120 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+
+          // 神殿の光の輪・光条
+          ctx.save(); ctx.translate(w * 0.5, groundY * 0.36);
+          ctx.fillStyle = "rgba(254, 240, 138, 0.16)"; ctx.beginPath(); ctx.arc(0, 0, 135 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.72)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
-          for (const ratio of [0.10, 0.27, 0.73, 0.90]) {
+
+          // 神殿の朱柱・金装飾
+          for (const ratio of [0.08, 0.24, 0.76, 0.92]) {
             const px = w * ratio;
-            const pillarGrad = ctx.createLinearGradient(px - 24, 0, px + 24, 0);
-            pillarGrad.addColorStop(0, "#78350f"); pillarGrad.addColorStop(0.5, "#f59e0b"); pillarGrad.addColorStop(1, "#451a03");
+            const pillarGrad = ctx.createLinearGradient(px - 26, 0, px + 26, 0);
+            pillarGrad.addColorStop(0, "#7f1d1d"); pillarGrad.addColorStop(0.5, "#dc2626"); pillarGrad.addColorStop(1, "#450a0a");
             ctx.fillStyle = pillarGrad; ctx.fillRect(px - 22, 0, 44, groundY);
-            ctx.fillStyle = "#fde68a"; ctx.fillRect(px - 28, groundY - 22, 56, 22); ctx.fillRect(px - 28, 36, 56, 16);
+            ctx.fillStyle = "#facc15"; ctx.fillRect(px - 28, groundY - 24, 56, 24); ctx.fillRect(px - 28, 38, 56, 16);
           }
-          ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 42);
-          ctx.fillStyle = "#facc15"; ctx.fillRect(-20, 40, w + 40, 6);
+          // 神殿の破風・梁
+          ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 40);
+          ctx.fillStyle = "#facc15"; ctx.fillRect(-20, 38, w + 40, 6);
+          ctx.fillStyle = "#991b1b";
+          ctx.beginPath(); ctx.moveTo(w * 0.16, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.84, 42); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+
+          // 浮遊する神殿の光粒
+          for (let i = 0; i < 14; i++) {
+            const gx = ((i * 97 + flameTick * 24) % (w + 40)) - 20;
+            const gy = ((i * 53 + Math.sin(flameTick * 2 + i) * 18) % Math.max(100, groundY - 30));
+            ctx.fillStyle = "rgba(254, 240, 138, 0.65)";
+            ctx.beginPath(); ctx.arc(gx, gy, 2.5 + (i % 3), 0, Math.PI * 2); ctx.fill();
+          }
+
+          // 石畳床
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
-          floor.addColorStop(0, "#57534e"); floor.addColorStop(1, "#1c1917");
+          floor.addColorStop(0, "#44403c"); floor.addColorStop(1, "#1c1917");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.55)"; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
-          for (let i = 0; i <= 6; i++) {
-            const topX = (w / 6) * i; const botX = topX + (topX - w / 2) * 0.35;
+          for (let i = 0; i <= 7; i++) {
+            const topX = (w / 7) * i; const botX = topX + (topX - w / 2) * 0.35;
             ctx.beginPath(); ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20); ctx.stroke();
           }
           return;
         }
 
+        // ボス戦（5・10・15・20面：既存のまま）
         if (isBoss && [5, 10, 15, 20].includes(stage)) {
           const skullBg = ctx.createLinearGradient(0, 0, 0, groundY);
           skullBg.addColorStop(0, "#140614"); skullBg.addColorStop(0.55, "#4c0519"); skullBg.addColorStop(1, "#1c1917");
@@ -1665,14 +1689,74 @@
           return;
         }
 
+        // 通常ステージ：和の道場＋遠景山並み・障子・掛け軸・行灯
+        const band = Math.floor((stage - 1) / 5) % 4;
+        const skyPalettes = [
+          ["#3b2d4a", "#8c5863", "#e6a87c"], // 夕暮れ道場
+          ["#1e3a5f", "#4b799f", "#d8c3a5"], // 藍の朝霧
+          ["#3f2328", "#9e4747", "#f2b880"], // 茜の組手場
+          ["#1b2a38", "#3d5a6c", "#b8c4c2"], // 月夜の道場
+        ];
+        const [cTop, cMid, cBot] = skyPalettes[band];
         const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-        sky.addColorStop(0, "#465878"); sky.addColorStop(0.5, "#8b7c95"); sky.addColorStop(1, "#dfb091");
+        sky.addColorStop(0, cTop); sky.addColorStop(0.55, cMid); sky.addColorStop(1, cBot);
         ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
+
+        // 月・太陽の円
+        ctx.fillStyle = band === 3 ? "rgba(254, 249, 195, 0.85)" : "rgba(254, 215, 170, 0.65)";
+        ctx.beginPath(); ctx.arc(w * 0.78, groundY * 0.25, 36, 0, Math.PI * 2); ctx.fill();
+
+        // 遠景の山並み
+        ctx.fillStyle = "rgba(30, 27, 36, 0.52)";
+        ctx.beginPath(); ctx.moveTo(-20, groundY);
+        ctx.lineTo(w * 0.14, groundY * 0.62); ctx.lineTo(w * 0.34, groundY * 0.78);
+        ctx.lineTo(w * 0.56, groundY * 0.52); ctx.lineTo(w * 0.80, groundY * 0.74);
+        ctx.lineTo(w + 20, groundY * 0.58); ctx.lineTo(w + 20, groundY); ctx.closePath(); ctx.fill();
+
+        // 障子戸（左右）
+        const drawShoji = (sx, sw) => {
+          const sh = groundY * 0.74;
+          ctx.fillStyle = "rgba(254, 243, 199, 0.22)";
+          ctx.fillRect(sx, 28, sw, sh);
+          ctx.strokeStyle = "rgba(69, 26, 3, 0.75)"; ctx.lineWidth = 3;
+          ctx.strokeRect(sx, 28, sw, sh);
+          ctx.lineWidth = 1.5;
+          for (let gx = sx + 22; gx < sx + sw; gx += 22) { ctx.beginPath(); ctx.moveTo(gx, 28); ctx.lineTo(gx, 28 + sh); ctx.stroke(); }
+          for (let gy = 54; gy < 28 + sh; gy += 26) { ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx + sw, gy); ctx.stroke(); }
+        };
+        if (w >= 420) {
+          drawShoji(28, Math.min(140, w * 0.2));
+          drawShoji(w - Math.min(168, w * 0.2 + 28), Math.min(140, w * 0.2));
+        }
+
+        // 中央の掛け軸（「一念不動」）
+        const kx = w * 0.5 - 34, ky = 42, kw = 68, kh = 96;
+        ctx.fillStyle = "#292524"; ctx.fillRect(kx - 4, ky - 5, kw + 8, kh + 10);
+        ctx.fillStyle = "#fef3c7"; ctx.fillRect(kx, ky, kw, kh);
+        ctx.fillStyle = "#1c1917"; ctx.font = "900 16px serif"; ctx.textAlign = "center";
+        ["一", "念", "不", "動"].forEach((ch, idx) => ctx.fillText(ch, w * 0.5, ky + 22 + idx * 20));
+        ctx.fillStyle = "#dc2626"; ctx.fillRect(w * 0.5 + 14, ky + 70, 9, 9);
+
+        // 瓦屋根・軒下
+        ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 28);
+        ctx.fillStyle = "#78350f"; ctx.fillRect(-20, 26, w + 40, 6);
+
+        // 行灯（左右の柱際）
+        for (const lx of [w * 0.12, w * 0.88]) {
+          const ly = groundY - 56;
+          ctx.fillStyle = "#1c1917"; ctx.fillRect(lx - 3, ly - 24, 6, 80);
+          ctx.fillStyle = "#fef08a"; ctx.fillRect(lx - 13, ly - 18, 26, 36);
+          ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.5; ctx.strokeRect(lx - 13, ly - 18, 26, 36);
+          ctx.fillStyle = "#dc2626"; ctx.font = "900 11px serif"; ctx.textAlign = "center"; ctx.fillText("不動", lx, ly + 4);
+        }
+
+        // 畳の床（ヘリ・目地）
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-        ctx.strokeStyle = "#5c533b"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
+        ctx.fillStyle = "#14532d"; ctx.fillRect(-20, groundY, w + 40, 7);
+        ctx.strokeStyle = "rgba(92, 83, 59, 0.45)"; ctx.lineWidth = 1.5;
+        for (let ty = groundY + 26; ty < h + 20; ty += 26) { ctx.beginPath(); ctx.moveTo(-20, ty); ctx.lineTo(w + 20, ty); ctx.stroke(); }
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
@@ -1716,7 +1800,6 @@
         ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
 
-        // 脚（蹴り技の時は前脚を伸ばす）
         const legExt = isKickMove ? atkRatio * 34 : 0;
         const legLift = player.moveType === "highKick" ? -28 * atkRatio : player.moveType === "roundKick" ? -18 * atkRatio : -8 * atkRatio;
         ctx.fillStyle = prog.charId === "robo" ? "#334155" : prog.charId === "saneo" ? "#1d4ed8" : prog.charId === "gyan" ? "#ea580c" : "#f1f5f9";
