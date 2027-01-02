@@ -161,9 +161,7 @@
       background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; border-color: #fef3c7;
       width: 70px; height: 70px; font-size: 14px;
     }
-    .btn-robo-sub {
-      width: 62px; height: 42px; font-size: 10px; border-radius: 10px;
-    }
+    .btn-robo-sub { width: 62px; height: 42px; font-size: 10px; border-radius: 10px; }
     .btn-missile { background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; border-color: #fed7aa; }
     .btn-laser   { background: linear-gradient(180deg, #22d3ee, #0284c7); color: #0f172a; border-color: #cffafe; }
     .btn-rpunch  { background: linear-gradient(180deg, #fde047, #eab308); color: #1c1917; border-color: #fef3c7; width: 68px; height: 56px; font-size: 12px; }
@@ -358,13 +356,13 @@
           <canvas class="card-face" data-face="saneo" width="96" height="96"></canvas>
           <div class="char-name">さねお</div>
           <div class="char-role">スピード型</div>
-          <div class="char-spec">必殺：煉獄<br>炎の高速連撃</div>
+          <div class="char-spec">必殺：煉獄<br>暗転＆炎の連撃</div>
         </button>
         <button class="char-card" data-char="gyan" type="button">
           <canvas class="card-face" data-face="gyan" width="96" height="96"></canvas>
           <div class="char-name">Gやん</div>
           <div class="char-role">パワー型</div>
-          <div class="char-spec">必殺：ボンバーキック<br>跳躍飛び蹴り爆破</div>
+          <div class="char-spec">必殺：ボンバーキック<br>跳躍飛び蹴り超爆破</div>
         </button>
         <button id="roboCard" class="char-card locked" data-char="robo" type="button">
           <canvas class="card-face" data-face="robo" width="96" height="96"></canvas>
@@ -483,11 +481,21 @@
       let waveBeamY = 0;
 
       // 必殺技専用エフェクト状態
-      let fudoMyooEffect = { active: false, timer: 0, maxLife: 1.35, x: 0, y: 0, facing: 1 };
-      let rengokuFlurryEffect = { active: false, timer: 0, maxLife: 0.72, x: 0, y: 0, facing: 1, hitTimer: 0 };
+      let fudoMyooEffect = { active: false, timer: 0, maxLife: 1.45, x: 0, y: 0, facing: 1 };
+      let rengokuFlurryEffect = { active: false, timer: 0, maxLife: 2.45, x: 0, y: 0, facing: 1, hitTimer: 0 };
       let bomberKickPhase = "none"; // "none" | "jump" | "dive"
       let bomberKickTimer = 0;
-      let bomberExplosionEffect = { active: false, timer: 0, maxLife: 0.85, x: 0, y: 0 };
+      let bomberExplosionEffect = { active: false, timer: 0, maxLife: 1.35, x: 0, y: 0, particles: [] };
+
+      // 敵登場画面の火の粉パーティクル
+      const revealEmbers = Array.from({ length: 34 }, (_, i) => ({
+        xRatio: (i * 0.031 + Math.random() * 0.03) % 1,
+        yOffset: Math.random() * 1.0,
+        speed: 0.22 + Math.random() * 0.35,
+        size: 2.5 + Math.random() * 4.5,
+        sway: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? "#fef08a" : i % 2 === 0 ? "#fb923c" : "#ef4444",
+      }));
 
       function triggerCutinCustom(topSub, charLabel, skillLabel, color) {
         if (!cutinBanner || !cutinChar || !cutinSkill || !cutinTame) return;
@@ -535,27 +543,16 @@
       let bgmTimer = null;
       let bgmStep = 0;
 
-      // 1〜15面 通常BGM
       const NORMAL_MELODY = [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1046, 880, 784, 659];
       const NORMAL_BASS   = [261, 261, 329, 329, 349, 349, 392, 392, 261, 261, 294, 294, 329, 329, 392, 196];
-
-      // 16〜22面 軽快なバトル音楽
       const UPBEAT_MELODY = [659, 784, 988, 784, 1046, 988, 880, 784, 659, 880, 1046, 1175, 1046, 988, 880, 784];
       const UPBEAT_BASS   = [330, 0, 392, 330, 440, 0, 392, 330, 294, 0, 392, 440, 392, 330, 294, 220];
-
-      // 20面ボス お祭り音楽
       const MATSURI_MELODY = [784, 880, 1046, 880, 1175, 1046, 880, 784, 659, 784, 880, 1046, 1175, 1318, 1046, 784];
       const MATSURI_BASS   = [196, 0, 196, 392, 220, 0, 220, 392, 196, 0, 294, 392, 196, 0, 196, 147];
-
-      // 23〜24面 神殿風BGM
       const TEMPLE_MELODY = [587, 0, 880, 784, 659, 0, 784, 587, 523, 0, 784, 659, 587, 0, 440, 0];
       const TEMPLE_BASS   = [147, 0, 0, 147, 165, 0, 0, 165, 131, 0, 0, 131, 110, 0, 0, 110];
-
-      // 25面 壮大な神の音楽
       const GOD_MELODY = [523, 784, 1046, 1175, 1318, 1568, 1318, 1175, 1046, 1318, 1568, 1760, 1568, 1318, 1175, 1046];
       const GOD_BASS   = [131, 131, 262, 131, 147, 147, 294, 147, 165, 165, 330, 165, 196, 196, 392, 131];
-
-      // ボス戦（5・10・15面）
       const BOSS_MELODY   = [440, 440, 523, 440, 587, 523, 494, 440, 392, 440, 494, 523, 659, 587, 523, 494];
       const BOSS_BASS     = [110, 110, 110, 130, 147, 147, 130, 110, 98, 98, 110, 123, 130, 147, 165, 110];
 
@@ -628,38 +625,32 @@
             const b = GOD_BASS[bgmStep % GOD_BASS.length];
             playTone(m, 0.26, "triangle", awakened ? 0.105 : 0.092);
             playTone(m * 0.5, 0.30, "sine", 0.075);
-            if (bgmStep % 2 === 0) playTone(m * 1.5, 0.18, "sine", 0.032, 0.06);
             if (b > 0) playTone(b, 0.28, "sawtooth", 0.065);
           } else if (st === 23 || st === 24) {
             const m = TEMPLE_MELODY[bgmStep % TEMPLE_MELODY.length];
             const b = TEMPLE_BASS[bgmStep % TEMPLE_BASS.length];
             playTone(m, 0.28, "sine", 0.095);
-            if (m > 0) playTone(m * 2, 0.22, "triangle", 0.025, 0.08);
             if (b > 0) playTone(b, 0.32, "triangle", 0.08);
           } else if (st === 20) {
             const m = MATSURI_MELODY[bgmStep % MATSURI_MELODY.length] * (awakened ? 1.05 : 1);
             const b = MATSURI_BASS[bgmStep % MATSURI_BASS.length];
             playTone(m, 0.12, "square", 0.068);
             if (b > 0) playTone(b, 0.14, "triangle", 0.11);
-            if (bgmStep % 2 === 0) playTone(2400, 0.03, "square", 0.042);
           } else if (st >= 16 && st <= 22) {
             const m = UPBEAT_MELODY[bgmStep % UPBEAT_MELODY.length] * (awakened ? 1.05 : 1);
             const b = UPBEAT_BASS[bgmStep % UPBEAT_BASS.length];
             playTone(m, 0.11, "triangle", 0.088);
             if (b > 0) playTone(b, 0.11, "square", 0.062);
-            if (bgmStep % 2 === 1) playTone(3200, 0.025, "square", 0.024);
           } else if (boss) {
             const m = BOSS_MELODY[bgmStep % BOSS_MELODY.length] * (awakened ? 1.06 : 1);
             const b = BOSS_BASS[bgmStep % BOSS_BASS.length];
             playTone(m, 0.14, "sawtooth", awakened ? 0.09 : 0.075);
             if (b > 0) playTone(b, 0.14, "square", 0.075);
-            if (bgmStep % 2 === 1) playTone(1800, 0.035, "square", 0.028);
           } else {
             const m = NORMAL_MELODY[bgmStep % NORMAL_MELODY.length];
             const b = NORMAL_BASS[bgmStep % NORMAL_BASS.length];
             playTone(m, 0.12, "triangle", 0.068);
             if (b > 0) playTone(b, 0.14, "sine", 0.09);
-            if (bgmStep % 2 === 1) playTone(2600, 0.035, "square", 0.028);
           }
           bgmStep++;
         }, 135);
@@ -693,25 +684,21 @@
         { stage: 3,  name: "弓矢使い",         kind: "archer",   pattern: "bowArc",      weapon: "bow",      hp: 140,  atk: 17, speed: 135, cd: 1.30 },
         { stage: 4,  name: "剣使い",           kind: "swords",   pattern: "swordDouble", weapon: "sword",    hp: 175,  atk: 20, speed: 150, cd: 1.22 },
         { stage: 5,  name: "紅蓮ドラゴン",     kind: "dragon",   pattern: "dragonBoss",  weapon: "dragonFire", hp: 520, atk: 30, speed: 165, cd: 1.05, boss: true },
-
         { stage: 6,  name: "カッパファイター", kind: "kappa",    pattern: "normal",      weapon: "cucumber", hp: 220,  atk: 23, speed: 170, cd: 1.18 },
         { stage: 7,  name: "短剣忍者使い",     kind: "ninja",    pattern: "ranged",      weapon: "dagger",   hp: 240,  atk: 25, speed: 205, cd: 1.14 },
         { stage: 8,  name: "盾使い",           kind: "shield",   pattern: "shield",      weapon: "shield",   hp: 290,  atk: 24, speed: 120, cd: 1.22 },
         { stage: 9,  name: "ラーメン使い",     kind: "ramen",    pattern: "bowArc",      weapon: "ladle",    hp: 280,  atk: 27, speed: 165, cd: 1.12 },
         { stage: 10, name: "ハチ使い（騎乗）", kind: "bee",      pattern: "bee",         weapon: "spear",    hp: 760,  atk: 36, speed: 205, cd: 0.98, boss: true },
-
         { stage: 11, name: "海賊キャプテン",   kind: "pirate",   pattern: "swordDouble", weapon: "sword",    hp: 350,  atk: 31, speed: 175, cd: 1.08 },
         { stage: 12, name: "横綱ドスコイ",     kind: "sumo",     pattern: "normal",      weapon: "club",     hp: 430,  atk: 35, speed: 125, cd: 1.15 },
         { stage: 13, name: "炎の魔法使い",     kind: "wizard",   pattern: "ranged",      weapon: "staff",    hp: 380,  atk: 34, speed: 185, cd: 1.04 },
         { stage: 14, name: "座布団使い",       kind: "zabuton",  pattern: "bowArc",      weapon: "zabuton",  hp: 400,  atk: 35, speed: 180, cd: 1.06 },
         { stage: 15, name: "爆弾マン",         kind: "bomber",   pattern: "bomberBoss",  weapon: "bomb",     hp: 1020, atk: 43, speed: 175, cd: 0.95, boss: true },
-
         { stage: 16, name: "侍マスター",       kind: "samurai",  pattern: "swordDouble", weapon: "goldSword",hp: 510,  atk: 40, speed: 205, cd: 0.98 },
         { stage: 17, name: "天狗ファイター",   kind: "tengu",    pattern: "swordDouble", weapon: "fan",      hp: 540,  atk: 42, speed: 225, cd: 0.95 },
         { stage: 18, name: "鬼将軍",           kind: "oni",      pattern: "shield",      weapon: "axe",      hp: 620,  atk: 45, speed: 155, cd: 1.02 },
         { stage: 19, name: "獅子舞マスター",   kind: "shishi",   pattern: "swordDouble", weapon: "goldSword",hp: 600,  atk: 46, speed: 200, cd: 0.96 },
         { stage: 20, name: "お祭り男（御輿）", kind: "matsuri",  pattern: "matsuriBoss", weapon: "fan",      hp: 1280, atk: 50, speed: 185, cd: 0.90, boss: true },
-
         { stage: 21, name: "鉄拳ロボ",         kind: "robot",    pattern: "shield",      weapon: "hammer",   hp: 690,  atk: 49, speed: 160, cd: 0.96 },
         { stage: 22, name: "手裏剣の達人",     kind: "ninja2",   pattern: "ranged",      weapon: "shuriken", hp: 680,  atk: 50, speed: 245, cd: 0.88 },
         { stage: 23, name: "黄金ドラゴン",     kind: "goldDragon",pattern:"dragonBoss",  weapon: "dragonFire",hp: 820, atk: 54, speed: 195, cd: 0.90 },
@@ -738,8 +725,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v30_special_fx";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v30_special_fx";
+      const STORAGE_KEY = "fudokai_kumite_v31_wa_bg";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v31_wa_bg";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       function readPermanentRoboUnlocked() {
@@ -788,10 +775,7 @@
         } catch {}
       }
       function isSwordEquipped() { return Boolean(prog.hasSword && prog.swordEquipped); }
-
-      function syncCharBodyClass() {
-        document.body.classList.toggle("is-robo", prog.charId === "robo");
-      }
+      function syncCharBodyClass() { document.body.classList.toggle("is-robo", prog.charId === "robo"); }
 
       function loadHallOfFame() {
         try {
@@ -1046,74 +1030,28 @@
           } else if (key === "kappa") {
             targetCtx.fillStyle = flash ? "#fff" : "#16a34a";
             targetCtx.beginPath(); targetCtx.roundRect(-22, -18, 44, 38, 12); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#fef08a";
-            targetCtx.beginPath(); targetCtx.ellipse(0, -24, 12, 5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#fef08a"; targetCtx.beginPath(); targetCtx.ellipse(0, -24, 12, 5, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
             drawEyes("#0f172a", false);
             targetCtx.fillStyle = "#facc15"; targetCtx.fillRect(-6, 7, 12, 6); targetCtx.strokeRect(-6, 7, 12, 6);
           } else if (key === "pirate") {
             targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
             targetCtx.beginPath(); targetCtx.roundRect(-22, -18, 44, 38, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#1c1917";
-            targetCtx.beginPath(); targetCtx.moveTo(-34, -14); targetCtx.lineTo(0, -38); targetCtx.lineTo(34, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#facc15"; targetCtx.beginPath(); targetCtx.arc(0, -22, 4, 0, Math.PI * 2); targetCtx.fill();
+            targetCtx.fillStyle = "#1c1917"; targetCtx.beginPath(); targetCtx.moveTo(-34, -14); targetCtx.lineTo(0, -38); targetCtx.lineTo(34, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
             targetCtx.fillStyle = "#ffffff"; targetCtx.fillRect(-18, -9, 13, 10); targetCtx.strokeRect(-18, -9, 13, 10);
-            targetCtx.fillStyle = "#0f172a"; targetCtx.fillRect(-12, -7, 6, 7);
-            targetCtx.fillRect(4, -11, 15, 13); targetCtx.strokeRect(4, -11, 15, 13);
+            targetCtx.fillStyle = "#0f172a"; targetCtx.fillRect(-12, -7, 6, 7); targetCtx.fillRect(4, -11, 15, 13); targetCtx.strokeRect(4, -11, 15, 13);
           } else if (key === "sumo") {
             targetCtx.fillStyle = flash ? "#fff" : "#f0b27a";
             targetCtx.beginPath(); targetCtx.roundRect(-28, -18, 56, 42, 12); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#1c1917";
-            targetCtx.beginPath(); targetCtx.ellipse(0, -30, 14, 10, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillRect(-26, -24, 52, 10); targetCtx.strokeRect(-26, -24, 52, 10);
+            targetCtx.fillStyle = "#1c1917"; targetCtx.beginPath(); targetCtx.ellipse(0, -30, 14, 10, 0, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
             drawEyes("#0f172a", false);
           } else if (key === "ninja" || key === "ninja2") {
             targetCtx.fillStyle = flash ? "#fff" : "#1e293b";
             targetCtx.beginPath(); targetCtx.roundRect(-23, -22, 46, 42, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = key === "ninja2" ? "#ef4444" : "#facc15";
-            targetCtx.fillRect(-24, -16, 48, 6);
+            targetCtx.fillStyle = key === "ninja2" ? "#ef4444" : "#facc15"; targetCtx.fillRect(-24, -16, 48, 6);
             drawEyes(key === "ninja2" ? "#ef4444" : "#facc15", true);
-          } else if (key === "samurai") {
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
-            targetCtx.beginPath(); targetCtx.roundRect(-22, -16, 44, 36, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#334155";
-            targetCtx.beginPath(); targetCtx.arc(0, -18, 26, Math.PI, 0); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#facc15"; targetCtx.beginPath(); targetCtx.moveTo(0, -18); targetCtx.lineTo(-14, -42); targetCtx.lineTo(0, -28); targetCtx.lineTo(14, -42); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#0f172a", false);
-          } else if (key === "tengu") {
-            targetCtx.fillStyle = flash ? "#fff" : "#dc2626";
-            targetCtx.beginPath(); targetCtx.roundRect(-23, -20, 46, 40, 10); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#b91c1c"; targetCtx.fillRect(4, -6, 26, 8); targetCtx.strokeRect(4, -6, 26, 8);
-            drawEyes("#fef08a", true);
-          } else if (key === "oni") {
-            targetCtx.fillStyle = flash ? "#fff" : "#991b1b";
-            targetCtx.beginPath(); targetCtx.roundRect(-25, -18, 50, 40, 10); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#fef3c7";
-            targetCtx.beginPath(); targetCtx.moveTo(-14, -18); targetCtx.lineTo(-18, -38); targetCtx.lineTo(-5, -18); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.beginPath(); targetCtx.moveTo(14, -18); targetCtx.lineTo(18, -38); targetCtx.lineTo(5, -18); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#facc15", true);
-          } else if (key === "shishi") {
-            targetCtx.fillStyle = flash ? "#fff" : "#15803d";
-            targetCtx.beginPath(); targetCtx.roundRect(-26, -24, 52, 46, 10); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#facc15"; targetCtx.fillRect(-16, 4, 32, 12); targetCtx.strokeRect(-16, 4, 32, 12);
-            drawEyes("#fef08a", true);
-          } else if (key === "ramen") {
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
-            targetCtx.beginPath(); targetCtx.roundRect(-22, -16, 44, 36, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#f8fafc"; targetCtx.beginPath(); targetCtx.arc(0, -18, 28, Math.PI, 0); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.strokeStyle = "#dc2626"; targetCtx.lineWidth = 3; targetCtx.beginPath(); targetCtx.moveTo(-26, -22); targetCtx.lineTo(26, -22); targetCtx.stroke();
-            drawEyes("#0f172a", false);
-          } else if (key === "wizard") {
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
-            targetCtx.beginPath(); targetCtx.roundRect(-22, -16, 44, 36, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#4c1d95";
-            targetCtx.beginPath(); targetCtx.moveTo(-30, -14); targetCtx.lineTo(0, -44); targetCtx.lineTo(30, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#facc15", true);
           } else if (key === "dragon" || key === "goldDragon") {
             targetCtx.fillStyle = flash ? "#fff" : (key === "goldDragon" ? "#b45309" : "#b91c1c");
             targetCtx.beginPath(); targetCtx.moveTo(-26, 14); targetCtx.lineTo(28, 8); targetCtx.lineTo(36, -12); targetCtx.lineTo(10, -20); targetCtx.lineTo(-22, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#fef08a";
-            targetCtx.beginPath(); targetCtx.moveTo(-14, -14); targetCtx.lineTo(-28, -40); targetCtx.lineTo(-2, -20); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.beginPath(); targetCtx.moveTo(8, -18); targetCtx.lineTo(0, -42); targetCtx.lineTo(18, -20); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
             drawEyes("#facc15", true);
           } else if (key === "giant") {
             targetCtx.fillStyle = flash ? "#fff" : "#f0b27a";
@@ -1122,27 +1060,14 @@
             drawEyes("#0f172a", false);
           } else if (key === "bomber") {
             targetCtx.fillStyle = flash ? "#fff" : "#1f2937"; targetCtx.beginPath(); targetCtx.arc(0, -2, 26, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#fb923c"; targetCtx.fillRect(-4, -36, 8, 12);
-            targetCtx.fillStyle = "#facc15"; targetCtx.beginPath(); targetCtx.arc(0, -38, 6, 0, Math.PI * 2); targetCtx.fill();
             drawEyes("#fb923c", true);
-          } else if (key === "matsuri") {
-            targetCtx.fillStyle = flash ? "#fff" : "#fed7aa";
-            targetCtx.beginPath(); targetCtx.roundRect(-24, -18, 48, 38, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#dc2626"; targetCtx.fillRect(-26, -16, 52, 10); targetCtx.strokeRect(-26, -16, 52, 10);
-            drawEyes("#0f172a", false);
           } else if (key === "goddess") {
             targetCtx.fillStyle = flash ? "#fff" : "#fef3c7";
             targetCtx.beginPath(); targetCtx.roundRect(-22, -20, 44, 40, 8); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.strokeStyle = "#facc15"; targetCtx.lineWidth = 4; targetCtx.beginPath(); targetCtx.ellipse(0, -30, 20, 5, 0, 0, Math.PI * 2); targetCtx.stroke();
             drawEyes("#38bdf8", true);
           } else if (key === "bee") {
             targetCtx.fillStyle = flash ? "#fff" : "#facc15";
             targetCtx.beginPath(); targetCtx.roundRect(-22, -18, 44, 38, 10); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.fillStyle = "#1c1917";
-            targetCtx.fillRect(-24, -26, 48, 10); targetCtx.strokeRect(-24, -26, 48, 10);
-            targetCtx.fillStyle = "#facc15";
-            targetCtx.beginPath(); targetCtx.moveTo(-16, -26); targetCtx.lineTo(-22, -40); targetCtx.lineTo(-6, -26); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            targetCtx.beginPath(); targetCtx.moveTo(16, -26); targetCtx.lineTo(22, -40); targetCtx.lineTo(6, -26); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
             drawEyes("#ef4444", true);
           } else {
             targetCtx.fillStyle = flash ? "#fff" : "#1c1917";
@@ -1164,7 +1089,7 @@
       const shake = { time: 0, duration: 0.09, mag: 0, cooldown: 0 };
       function triggerShake(mag = 6, duration = 0.09) {
         if (shake.cooldown > 0) return;
-        shake.mag = Math.min(12, Math.max(shake.mag, mag)); shake.duration = duration; shake.time = duration; shake.cooldown = 0.12;
+        shake.mag = Math.min(13, Math.max(shake.mag, mag)); shake.duration = duration; shake.time = duration; shake.cooldown = 0.10;
       }
       function updateShake(dt) {
         shake.cooldown = Math.max(0, shake.cooldown - dt);
@@ -1176,15 +1101,15 @@
 
       function spec() { return CHAR_SPECS[prog.charId]; }
       function isHachimakiActive() { return prog.hasHachimaki && player.hp <= player.maxHp * 0.3; }
-      function addPopup(x, y, text, color = "#f8fafc") { popups.push({ x, y, text, color, life: 0.78 }); }
+      function addPopup(x, y, text, color = "#f8fafc") { popups.push({ x, y, text, color, life: 0.85 }); }
       function addSparks(x, y, color = "#facc15", count = 8) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-          const spd = 120 + Math.random() * 180;
-          sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color, life: 0.25 });
+          const spd = 120 + Math.random() * 220;
+          sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color, life: 0.32 });
         }
       }
-      function addSlash(x, y, facing, color = "#facc15", len = 56) { slashes.push({ x, y, facing, color, len, life: 0.16, maxLife: 0.16 }); }
+      function addSlash(x, y, facing, color = "#facc15", len = 56) { slashes.push({ x, y, facing, color, len, life: 0.18, maxLife: 0.18 }); }
 
       function syncStatsForLevel(fullHeal = false) {
         const s = spec();
@@ -1258,20 +1183,33 @@
       }
 
       function triggerBomberExplosion(targetX, targetY, dmg) {
-        bomberExplosionEffect = { active: true, timer: 0.85, maxLife: 0.85, x: targetX, y: targetY };
-        hitstop = 0.18;
-        triggerShake(12, 0.28);
-        playTone(82, 0.42, "sawtooth", 0.14, 0);
-        playTone(145, 0.28, "square", 0.10, 0.05);
-        addSparks(targetX, targetY - 28, "#facc15", 32);
-        addSparks(targetX, targetY - 28, "#ef4444", 24);
-        addPopup(targetX, targetY - 125, "大 爆 破!!", "#facc15");
+        const particles = [];
+        for (let i = 0; i < 42; i++) {
+          const ang = -Math.PI + Math.random() * Math.PI * 1.15;
+          const spd = 160 + Math.random() * 460;
+          particles.push({
+            x: 0, y: -24,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 140,
+            r: 8 + Math.random() * 20,
+            color: i % 4 === 0 ? "#ffffff" : i % 3 === 0 ? "#fef08a" : i % 2 === 0 ? "#f97316" : "#dc2626",
+          });
+        }
+        bomberExplosionEffect = { active: true, timer: 1.35, maxLife: 1.35, x: targetX, y: targetY, particles };
+        hitstop = 0.22;
+        triggerShake(13, 0.42);
+        playTone(72, 0.55, "sawtooth", 0.16, 0);
+        playTone(130, 0.35, "square", 0.12, 0.06);
+        playTone(58, 0.65, "triangle", 0.14, 0.14);
+        addSparks(targetX, targetY - 28, "#facc15", 40);
+        addSparks(targetX, targetY - 28, "#ef4444", 32);
+        addPopup(targetX, targetY - 135, "超 大 爆 破!!", "#facc15");
         if (enemy.alive && !enemy.defeated) {
           matchStats.hitsLanded += 1;
           enemy.guardTimer = 0;
           enemy.hp = Math.max(0, enemy.hp - dmg);
-          enemy.hitFlash = 0.22;
-          enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 20 : 68)));
+          enemy.hitFlash = 0.28;
+          enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 24 : 78)));
           addPopup(enemy.x, enemy.y - 95, `-${dmg}`, "#facc15");
           checkBossAwaken();
           checkEnemyDefeated();
@@ -1284,7 +1222,6 @@
         const equippedSword = isSwordEquipped();
         player.facing = enemy.x >= player.x ? 1 : -1;
         player.spAnim = 0.52; player.atkAnim = 0.38; player.atkDuration = 0.38; player.moveType = "special";
-        const meta = SPECIAL_META[charId] || SPECIAL_META.nopita;
         let reach = s.range + (equippedSword ? 32 : 0);
         let dmg = s.atkBase + (prog.level - 1) * s.atkLv + prog.powerLv * 2 + (equippedSword ? 3 : 0);
         if (isHachimakiActive()) dmg = Math.round(dmg * 1.2);
@@ -1312,10 +1249,11 @@
             matchStats.hitsLanded += 1; enemy.guardTimer = 0;
             enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.24;
             enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 10 : knock)));
-            rengokuFlurryEffect = { active: true, timer: 0.72, maxLife: 0.72, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
+            rengokuFlurryEffect = { active: true, timer: 2.45, maxLife: 2.45, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
             addPopup(enemy.x, enemy.y - 125, `煉獄・連撃!! -${dmg}`, "#fb923c");
             checkBossAwaken(); checkEnemyDefeated();
           } else {
+            rengokuFlurryEffect = { active: true, timer: 1.8, maxLife: 1.8, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
             addPopup(player.x, player.y - 125, "煉獄!!", "#fb923c");
           }
           player.recoveryTimer = Math.max(player.recoveryTimer, recovery * 0.65);
@@ -1323,7 +1261,6 @@
         }
 
         if (charId === "gyan") {
-          // ジャンプしてから飛び蹴りを出して爆破
           bomberKickPhase = "jump";
           bomberKickTimer = 0.26;
           player.vy = -560;
@@ -1336,7 +1273,6 @@
           updateHud(); return;
         }
 
-        // のぴた：不動拳（ヒット時に不動明王が出現）
         player.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x - player.facing * 64));
         reach += 120; dmg = Math.round(dmg * 1.95); knock = 46;
         addSlash(player.x + player.facing * 52, player.y - 54, player.facing, "#38bdf8", 98);
@@ -1346,7 +1282,7 @@
           matchStats.hitsLanded += 1; enemy.guardTimer = 0;
           enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.22;
           enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 12 : knock)));
-          fudoMyooEffect = { active: true, timer: 1.35, maxLife: 1.35, x: enemy.x, y: enemy.y, facing: player.facing };
+          fudoMyooEffect = { active: true, timer: 1.45, maxLife: 1.45, x: enemy.x, y: enemy.y, facing: player.facing };
           playTone(110, 0.55, "sawtooth", 0.12, 0.05);
           addSparks(enemy.x, enemy.y - 54, "#f59e0b", 26);
           addPopup(enemy.x, enemy.y - 125, `不動拳!! -${dmg}`, "#facc15");
@@ -1479,9 +1415,7 @@
           const mv = RANDOM_KARATE_MOVES[Math.floor(Math.random() * RANDOM_KARATE_MOVES.length)];
           player.moveType = mv.type; player.combo = (player.combo % 3) + 1;
           player.x = Math.max(48, Math.min(window.innerWidth - 48, player.x + player.facing * (prog.charId === "saneo" ? 24 : 15)));
-          reach += mv.reachAdd;
-          dmg = Math.round(dmg * mv.dmgMul);
-          knock = mv.knock;
+          reach += mv.reachAdd; dmg = Math.round(dmg * mv.dmgMul); knock = mv.knock;
           if (player.combo === 3) dmg = Math.round(dmg * 1.18);
           recovery = player.combo === 3 ? 0.28 : 0.13;
           addSlash(player.x + player.facing * 42, player.y - mv.slashY, player.facing, mv.color, mv.slashLen);
@@ -1607,7 +1541,6 @@
         const powerCost = getShopCost("power");
         const tandenCost = getShopCost("tanden");
         document.getElementById("shopXpText").textContent = `所持EX: ${prog.xp}（累計: ${(prog.score || 0).toLocaleString()} / 最高: ${(prog.bestScore || 0).toLocaleString()}）`;
-
         const bSword = document.getElementById("buySword");
         const swordToggleRow = document.getElementById("swordToggleRow");
         const equipSwordBtn = document.getElementById("equipSwordBtn");
@@ -1623,7 +1556,6 @@
           equipSwordBtn.classList.toggle("active", Boolean(prog.swordEquipped));
           unequipSwordBtn.classList.toggle("active", !prog.swordEquipped);
         }
-
         const bJump = document.getElementById("buyJump"); bJump.disabled = prog.hasDoubleJump || prog.xp < SHOP_COST.jump; bJump.querySelector("b").textContent = prog.hasDoubleJump ? "二段ジャンプ（習得済）" : "二段ジャンプ（脚技）";
         const bSkill = document.getElementById("buySkill"); bSkill.disabled = prog.hasWaveSkill || prog.xp < SHOP_COST.skill; bSkill.querySelector("b").textContent = prog.hasWaveSkill ? "疾風連撃（習得済）" : "疾風連撃（技）";
         const bPower = document.getElementById("buyPower"); bPower.disabled = prog.xp < powerCost; bPower.querySelector("b").textContent = `道場強化 Lv.${prog.powerLv}（${powerCost} EX）`;
@@ -1636,20 +1568,9 @@
 
       document.getElementById("selectShopBtn")?.addEventListener("click", () => { if (!inSelect) return; inShop = true; renderShopUi(); shopScreen?.classList.add("show"); saveRuntimeState(); });
       document.getElementById("shopCloseBtn")?.addEventListener("click", () => { shopScreen?.classList.remove("show"); inShop = false; saveRuntimeState(); });
-      document.getElementById("buySword")?.addEventListener("click", () => {
-        if (prog.xp >= SHOP_COST.sword && !prog.hasSword) {
-          prog.xp -= SHOP_COST.sword; prog.hasSword = true; prog.swordEquipped = true;
-          writeSave(); saveRuntimeState(); renderShopUi(); updateHud();
-        }
-      });
-      document.getElementById("equipSwordBtn")?.addEventListener("click", () => {
-        if (!prog.hasSword) return;
-        prog.swordEquipped = true; writeSave(); renderShopUi(); updateHud();
-      });
-      document.getElementById("unequipSwordBtn")?.addEventListener("click", () => {
-        if (!prog.hasSword) return;
-        prog.swordEquipped = false; writeSave(); renderShopUi(); updateHud();
-      });
+      document.getElementById("buySword")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.sword && !prog.hasSword) { prog.xp -= SHOP_COST.sword; prog.hasSword = true; prog.swordEquipped = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
+      document.getElementById("equipSwordBtn")?.addEventListener("click", () => { if (!prog.hasSword) return; prog.swordEquipped = true; writeSave(); renderShopUi(); updateHud(); });
+      document.getElementById("unequipSwordBtn")?.addEventListener("click", () => { if (!prog.hasSword) return; prog.swordEquipped = false; writeSave(); renderShopUi(); updateHud(); });
       document.getElementById("buyJump")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.jump && !prog.hasDoubleJump) { prog.xp -= SHOP_COST.jump; prog.hasDoubleJump = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
       document.getElementById("buySkill")?.addEventListener("click", () => { if (prog.xp >= SHOP_COST.skill && !prog.hasWaveSkill) { prog.xp -= SHOP_COST.skill; prog.hasWaveSkill = true; writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
       document.getElementById("buyPower")?.addEventListener("click", () => { const c = getShopCost("power"); if (prog.xp >= c) { prog.xp -= c; prog.powerLv += 1; syncStatsForLevel(true); writeSave(); saveRuntimeState(); renderShopUi(); updateHud(); } });
@@ -1730,8 +1651,6 @@
         ctx.translate(fudoMyooEffect.x, fudoMyooEffect.y - 68);
         ctx.scale(scale, scale);
         ctx.globalAlpha = alpha;
-
-        // 迦楼羅炎（燃える光背）
         for (let i = 0; i < 18; i++) {
           const ang = (Math.PI * 2 * i) / 18 + flameTick * 1.4;
           const r = 74 + Math.sin(flameTick * 16 + i * 1.7) * 10;
@@ -1740,129 +1659,152 @@
           ctx.moveTo(Math.cos(ang - 0.14) * 58, Math.sin(ang - 0.14) * 58);
           ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
           ctx.lineTo(Math.cos(ang + 0.14) * 58, Math.sin(ang + 0.14) * 58);
-          ctx.closePath();
-          ctx.fill();
+          ctx.closePath(); ctx.fill();
         }
         ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
-
-        // 不動明王の体・岩座
         ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(0, 58, 56, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(-36, -12, 72, 68, 16); ctx.fill(); ctx.stroke();
-
-        // 右手：降魔の剣
         ctx.save(); ctx.translate(46, 4); ctx.rotate(-0.2);
         ctx.fillStyle = "#facc15"; ctx.fillRect(-5, -48, 10, 58);
         ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.moveTo(-8, -48); ctx.lineTo(0, -76); ctx.lineTo(8, -48); ctx.closePath(); ctx.fill();
         ctx.restore();
-
-        // 左手：羂索（けんさく）
         ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(-44, 18, 14, 0, Math.PI * 2); ctx.stroke();
-
-        // 顔・三眼・牙
         ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(0, -28, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(0, -40, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.fillRect(-16, -32, 10, 5); ctx.fillRect(6, -32, 10, 5);
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.moveTo(-10, -16); ctx.lineTo(-7, -9); ctx.lineTo(-4, -16); ctx.moveTo(4, -16); ctx.lineTo(7, -9); ctx.lineTo(10, -16); ctx.fill();
-
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(-16, -32, 10, 5); ctx.fillRect(6, -32, 10, 5);
         ctx.restore();
       }
 
-      // 煉獄の連打・連撃エフェクト描画（さねお「煉獄」ヒット時）
+      // 煉獄の暗転＆発光連撃エフェクト描画（さねお「煉獄」ヒット時）
+      function drawRengokuDarknessOverlay(w, h) {
+        if (!rengokuFlurryEffect.active) return;
+        const p = 1 - rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife;
+        const fadeIn = Math.min(1, p / 0.12);
+        const fadeOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+        ctx.save();
+        ctx.fillStyle = `rgba(3, 3, 6, ${0.88 * fadeIn * fadeOut})`;
+        ctx.fillRect(-20, -20, w + 40, h + 40);
+        ctx.restore();
+      }
+
       function drawRengokuFlurryEffect() {
         if (!rengokuFlurryEffect.active) return;
-        const alpha = Math.max(0, rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife);
+        const p = 1 - rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife;
+        const alpha = p > 0.8 ? Math.max(0, (1 - p) / 0.2) : 1;
         ctx.save();
         ctx.translate(rengokuFlurryEffect.x, rengokuFlurryEffect.y - 54);
         ctx.globalAlpha = alpha;
-        for (let i = 0; i < 9; i++) {
-          const ang = (i * 0.72) + flameTick * 18;
-          const len = 46 + (i % 3) * 20;
-          ctx.strokeStyle = i % 2 === 0 ? "#fb923c" : "#fef08a";
-          ctx.lineWidth = 4;
+        ctx.shadowColor = "#fb923c"; ctx.shadowBlur = 24;
+        for (let i = 0; i < 14; i++) {
+          const ang = (i * 0.52) + flameTick * 22;
+          const len = 52 + (i % 4) * 24;
+          ctx.strokeStyle = i % 3 === 0 ? "#ffffff" : i % 2 === 0 ? "#fef08a" : "#fb923c";
+          ctx.lineWidth = i % 3 === 0 ? 5 : 3.5;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * -len, Math.sin(ang) * -len * 0.65);
-          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len * 0.65);
+          ctx.moveTo(Math.cos(ang) * -len, Math.sin(ang) * -len * 0.7);
+          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len * 0.7);
           ctx.stroke();
         }
-        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(0, 0, 56 + Math.sin(flameTick * 30) * 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, 0, 62 + Math.sin(flameTick * 34) * 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
         ctx.restore();
       }
 
-      // ボンバーキック爆破エフェクト描画（Gやん「ボンバーキック」着弾時）
-      function drawBomberExplosionEffect() {
+      // ボンバーキック超爆発エフェクト描画（Gやん「ボンバーキック」着弾時）
+      function drawBomberExplosionEffect(dt) {
         if (!bomberExplosionEffect.active) return;
         const p = 1 - bomberExplosionEffect.timer / bomberExplosionEffect.maxLife;
         const alpha = Math.max(0, 1 - p);
-        const r1 = 30 + p * 155;
-        const r2 = 16 + p * 105;
         ctx.save();
-        ctx.translate(bomberExplosionEffect.x, bomberExplosionEffect.y - 36);
-        ctx.globalAlpha = alpha;
+        ctx.translate(bomberExplosionEffect.x, bomberExplosionEffect.y);
+
+        // キノコ雲・爆炎コア
+        ctx.globalAlpha = Math.min(1, alpha * 1.2);
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.arc(0, -34, 48 + p * 95, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -96 - p * 44, 38 + p * 68, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#f97316";
-        ctx.beginPath(); ctx.arc(0, 0, r1 * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -34, 34 + p * 68, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fef08a";
-        ctx.beginPath(); ctx.arc(0, 0, r2 * 0.55, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 8 * alpha;
-        ctx.beginPath(); ctx.arc(0, 0, r1, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4 * alpha;
-        ctx.beginPath(); ctx.arc(0, 0, r2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -34, 18 + p * 44, 0, Math.PI * 2); ctx.fill();
+
+        // 三重衝撃波リング
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const rp = Math.max(0, Math.min(1, p * 1.25 - rIdx * 0.16));
+          if (rp <= 0) continue;
+          ctx.globalAlpha = (1 - rp) * 0.9;
+          ctx.strokeStyle = rIdx === 0 ? "#ffffff" : rIdx === 1 ? "#facc15" : "#ef4444";
+          ctx.lineWidth = (9 - rIdx * 2) * (1 - rp);
+          ctx.beginPath(); ctx.arc(0, -28, 26 + rp * (185 + rIdx * 35), 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // 飛散パーティクル
+        for (const pt of bomberExplosionEffect.particles) {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 680 * dt;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(2, pt.r * (1 - p * 0.55)), 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
       }
 
       function drawStageBackground(w, h, groundY, stage, isBoss) {
+        // 25面：神々しい背景
         if (stage === TOTAL_STAGES) {
           const divine = ctx.createLinearGradient(0, 0, 0, groundY);
-          divine.addColorStop(0, "#fef9c3"); divine.addColorStop(0.5, "#f59e0b"); divine.addColorStop(1, "#78350f");
+          divine.addColorStop(0, "#fffbeb"); divine.addColorStop(0.45, "#fde68a"); divine.addColorStop(1, "#b45309");
           ctx.fillStyle = divine; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-          ctx.save(); ctx.translate(w * 0.5, groundY * 0.34); ctx.rotate(flameTick * 0.12);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-          for (let i = 0; i < 12; i++) { ctx.rotate((Math.PI * 2) / 12); ctx.fillRect(-8, -Math.max(w, h), 16, Math.max(w, h)); }
+          ctx.save(); ctx.translate(w * 0.5, groundY * 0.30); ctx.rotate(flameTick * 0.10);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
+          for (let i = 0; i < 16; i++) { ctx.rotate((Math.PI * 2) / 16); ctx.fillRect(-7, -Math.max(w, h), 14, Math.max(w, h)); }
           ctx.restore();
-          ctx.fillStyle = "rgba(255, 255, 255, 0.85)"; ctx.beginPath(); ctx.arc(w * 0.5, groundY * 0.34, 54, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(w * 0.5, groundY * 0.30, 66 + Math.sin(flameTick * 2.5) * 4, 0, Math.PI * 2); ctx.stroke();
+          // 天の階段
+          ctx.fillStyle = "rgba(255,255,255,0.55)";
+          for (let s = 0; s < 6; s++) {
+            const sw = 120 + s * 42;
+            ctx.fillRect(w * 0.5 - sw / 2, groundY - 88 + s * 15, sw, 10);
+          }
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
-          floor.addColorStop(0, "#fde68a"); floor.addColorStop(1, "#92400e");
+          floor.addColorStop(0, "#fef3c7"); floor.addColorStop(1, "#92400e");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-          ctx.strokeStyle = "rgba(254, 240, 138, 0.7)"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
+          ctx.fillStyle = "#fef08a"; ctx.fillRect(-20, groundY, w + 40, 5);
           return;
         }
 
+        // 23・24面：神殿風
         if (stage === 23 || stage === 24) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
-          templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#172554");
-          templeSky.addColorStop(0.52, stage === 23 ? "#4c1d95" : "#1d4ed8");
-          templeSky.addColorStop(1, "#d97706");
+          templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#0f172a");
+          templeSky.addColorStop(0.55, stage === 23 ? "#4c1d95" : "#1e3a8a");
+          templeSky.addColorStop(1, "#b45309");
           ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-          ctx.save(); ctx.translate(w * 0.5, groundY * 0.36);
-          ctx.fillStyle = "rgba(254, 240, 138, 0.16)"; ctx.beginPath(); ctx.arc(0, 0, 135 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.72)"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-          for (const ratio of [0.08, 0.24, 0.76, 0.92]) {
+          for (const ratio of [0.1, 0.27, 0.73, 0.9]) {
             const px = w * ratio;
-            const pillarGrad = ctx.createLinearGradient(px - 26, 0, px + 26, 0);
-            pillarGrad.addColorStop(0, "#7f1d1d"); pillarGrad.addColorStop(0.5, "#dc2626"); pillarGrad.addColorStop(1, "#450a0a");
-            ctx.fillStyle = pillarGrad; ctx.fillRect(px - 22, 0, 44, groundY);
-            ctx.fillStyle = "#facc15"; ctx.fillRect(px - 28, groundY - 24, 56, 24); ctx.fillRect(px - 28, 38, 56, 16);
+            ctx.fillStyle = "#991b1b"; ctx.fillRect(px - 20, 36, 40, groundY - 36);
+            ctx.fillStyle = "#facc15"; ctx.fillRect(px - 25, 36, 50, 14); ctx.fillRect(px - 25, groundY - 18, 50, 18);
           }
-          ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 40);
-          ctx.fillStyle = "#facc15"; ctx.fillRect(-20, 38, w + 40, 6);
+          ctx.fillStyle = "#1c1917"; ctx.fillRect(-20, 0, w + 40, 40);
           ctx.fillStyle = "#991b1b";
-          ctx.beginPath(); ctx.moveTo(w * 0.16, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.84, 42); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(w * 0.14, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.86, 42); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+          // 賽銭箱
+          ctx.fillStyle = "#451a03"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5;
+          ctx.fillRect(w * 0.5 - 48, groundY - 34, 96, 34); ctx.strokeRect(w * 0.5 - 48, groundY - 34, 96, 34);
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
-          floor.addColorStop(0, "#44403c"); floor.addColorStop(1, "#1c1917");
+          floor.addColorStop(0, "#57534e"); floor.addColorStop(1, "#1c1917");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
           return;
         }
 
+        // ボス戦（5・10・15・20面）はそのまま維持
         if (isBoss && [5, 10, 15, 20].includes(stage)) {
           const skullBg = ctx.createLinearGradient(0, 0, 0, groundY);
           skullBg.addColorStop(0, "#140614"); skullBg.addColorStop(0.55, "#4c0519"); skullBg.addColorStop(1, "#1c1917");
@@ -1881,21 +1823,49 @@
           return;
         }
 
-        const band = Math.floor((stage - 1) / 5) % 4;
-        const skyPalettes = [
-          ["#1e3a2f", "#4d7c6f", "#d8e2dc"],
-          ["#2b2d42", "#8d5b6c", "#f3c69f"],
-          ["#1b365d", "#4a777a", "#cde0d8"],
-          ["#231942", "#5e548e", "#e0b1cb"],
-        ];
-        const [cTop, cMid, cBot] = skyPalettes[band];
-        const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-        sky.addColorStop(0, cTop); sky.addColorStop(0.55, cMid); sky.addColorStop(1, cBot);
-        ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
+        // 通常ステージ：和の道場背景（障子・掛け軸・木柱・畳）
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        wallGrad.addColorStop(0, "#d6c7a8"); wallGrad.addColorStop(1, "#b8a47e");
+        ctx.fillStyle = wallGrad; ctx.fillRect(-20, -20, w + 40, groundY + 20);
+
+        // 障子戸
+        const shojiTop = 44, shojiH = Math.max(90, groundY - 82);
+        ctx.fillStyle = "#f5efe0"; ctx.fillRect(24, shojiTop, w - 48, shojiH);
+        ctx.strokeStyle = "#5c3a21"; ctx.lineWidth = 3;
+        const cols = 6, rows = 4;
+        for (let c = 0; c <= cols; c++) {
+          const x = 24 + ((w - 48) * c) / cols;
+          ctx.beginPath(); ctx.moveTo(x, shojiTop); ctx.lineTo(x, shojiTop + shojiH); ctx.stroke();
+        }
+        ctx.lineWidth = 2;
+        for (let r = 0; r <= rows; r++) {
+          const y = shojiTop + (shojiH * r) / rows;
+          ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(w - 24, y); ctx.stroke();
+        }
+
+        // 中央の掛け軸「一念不動」
+        const kakemonoW = Math.min(126, w * 0.24), kakemonoX = w * 0.5 - kakemonoW / 2;
+        ctx.fillStyle = "#292524"; ctx.fillRect(kakemonoX - 8, 22, kakemonoW + 16, 12);
+        ctx.fillStyle = "#efe6d5"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 3;
+        ctx.fillRect(kakemonoX, 32, kakemonoW, 112); ctx.strokeRect(kakemonoX, 32, kakemonoW, 112);
+        ctx.fillStyle = "#1c1917"; ctx.font = "900 22px serif"; ctx.textAlign = "center";
+        ctx.fillText("一念不動", w * 0.5, 96);
+
+        // 木の柱・梁
+        ctx.fillStyle = "#4a2c18";
+        ctx.fillRect(-20, 0, w + 40, 26);
+        ctx.fillRect(14, 0, 18, groundY);
+        ctx.fillRect(w - 32, 0, 18, groundY);
+
+        // 畳・縁
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
-        tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
+        tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#9e9368");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-        ctx.fillStyle = "#14532d"; ctx.fillRect(-20, groundY, w + 40, 7);
+        ctx.fillStyle = "#14532d"; ctx.fillRect(-20, groundY, w + 40, 9);
+        ctx.strokeStyle = "rgba(66, 32, 6, 0.22)"; ctx.lineWidth = 1.5;
+        for (let ty = groundY + 24; ty < h; ty += 24) {
+          ctx.beginPath(); ctx.moveTo(-20, ty); ctx.lineTo(w + 20, ty); ctx.stroke();
+        }
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
@@ -2016,10 +1986,29 @@
         ctx.fillStyle = "#fef3c7"; ctx.font = "700 14px system-ui, sans-serif"; ctx.fillText(winBanner.breakdown, w / 2, h * 0.60); ctx.restore();
       }
 
+      // 敵登場画面：炎の舌＆火の粉背景
       function drawFlameBackground(w, h, t) {
         const bg = ctx.createLinearGradient(0, h, 0, 0);
-        bg.addColorStop(0, "#7f1d1d"); bg.addColorStop(0.42, "#991b1b"); bg.addColorStop(0.75, "#450a0a"); bg.addColorStop(1, "#09090b");
+        bg.addColorStop(0, "#7f1d1d"); bg.addColorStop(0.38, "#991b1b"); bg.addColorStop(0.72, "#3b0712"); bg.addColorStop(1, "#09090b");
         ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+        const tongueCount = Math.max(10, Math.ceil(w / 42));
+        for (let i = 0; i < tongueCount; i++) {
+          const x = (i / (tongueCount - 1)) * w;
+          const baseH = 95 + Math.sin(t * 7.5 + i * 1.4) * 32 + (i % 3) * 26;
+          ctx.fillStyle = i % 2 === 0 ? "rgba(239, 68, 68, 0.72)" : "rgba(249, 115, 22, 0.68)";
+          ctx.beginPath();
+          ctx.moveTo(x - 32, h + 10);
+          ctx.quadraticCurveTo(x - 10 + Math.sin(t * 11 + i) * 14, h - baseH * 0.75, x + Math.sin(t * 9 + i) * 18, h - baseH);
+          ctx.quadraticCurveTo(x + 14 + Math.cos(t * 11 + i) * 14, h - baseH * 0.65, x + 34, h + 10);
+          ctx.closePath(); ctx.fill();
+        }
+        for (const em of revealEmbers) {
+          const y = h - (((em.yOffset + t * em.speed) % 1.05) * (h + 40));
+          const x = em.xRatio * w + Math.sin(t * 4 + em.sway) * 18;
+          ctx.fillStyle = em.color;
+          ctx.beginPath(); ctx.arc(x, y, em.size, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
       function drawEnemyReveal(w, h) {
@@ -2050,15 +2039,14 @@
         if (enemy.y === 0) enemy.y = groundY;
         if (bossAwakenFlashTimer > 0) bossAwakenFlashTimer = Math.max(0, bossAwakenFlashTimer - dt);
 
-        // 必殺技エフェクトタイマー更新
         if (fudoMyooEffect.active) { fudoMyooEffect.timer -= dt; if (fudoMyooEffect.timer <= 0) fudoMyooEffect.active = false; }
         if (rengokuFlurryEffect.active) {
           rengokuFlurryEffect.timer -= dt; rengokuFlurryEffect.hitTimer -= dt;
           if (rengokuFlurryEffect.hitTimer <= 0 && enemy.alive && !enemy.defeated) {
-            rengokuFlurryEffect.hitTimer = 0.10;
-            addSparks(enemy.x + (Math.random() - 0.5) * 40, enemy.y - 36 - Math.random() * 44, "#fb923c", 6);
-            addSlash(enemy.x + (Math.random() - 0.5) * 32, enemy.y - 40 - Math.random() * 36, player.facing, "#fef08a", 54);
-            playTone(460 + Math.random() * 220, 0.05, "sawtooth", 0.06);
+            rengokuFlurryEffect.hitTimer = 0.08;
+            addSparks(enemy.x + (Math.random() - 0.5) * 56, enemy.y - 32 - Math.random() * 54, "#fef08a", 8);
+            addSlash(enemy.x + (Math.random() - 0.5) * 44, enemy.y - 40 - Math.random() * 44, player.facing, "#fb923c", 68);
+            playTone(460 + Math.random() * 240, 0.05, "sawtooth", 0.06);
           }
           if (rengokuFlurryEffect.timer <= 0) rengokuFlurryEffect.active = false;
         }
@@ -2086,19 +2074,15 @@
               player.vy += 1200 * dt; player.y += player.vy * dt;
               player.x += player.facing * 220 * dt;
               if (bomberKickTimer <= 0) {
-                bomberKickPhase = "dive";
-                bomberKickTimer = 0.45;
-                player.facing = enemy.x >= player.x ? 1 : -1;
-                player.vy = 760;
-                addPopup(player.x, player.y - 110, "ボンバーキック!!", "#facc15");
-                playTone(220, 0.16, "sawtooth", 0.11);
+                bomberKickPhase = "dive"; bomberKickTimer = 0.45;
+                player.facing = enemy.x >= player.x ? 1 : -1; player.vy = 760;
+                addPopup(player.x, player.y - 110, "ボンバーキック!!", "#facc15"); playTone(220, 0.16, "sawtooth", 0.11);
               }
             } else if (bomberKickPhase === "dive") {
               player.vy += 1500 * dt; player.y += player.vy * dt;
               player.x = Math.max(48, Math.min(window.innerWidth - 48, player.x + player.facing * 560 * dt));
               if (player.y >= groundY || bomberKickTimer <= 0) {
-                player.y = groundY; player.vy = 0;
-                bomberKickPhase = "none";
+                player.y = groundY; player.vy = 0; bomberKickPhase = "none";
                 const s = spec();
                 const dmg = Math.round((s.atkBase + (prog.level - 1) * s.atkLv + prog.powerLv * 2) * 2.35);
                 triggerBomberExplosion(player.x + player.facing * 36, groundY, dmg);
@@ -2136,8 +2120,7 @@
 
             if (enemy.kind === "bee" && enemy.alive && !enemy.defeated) {
               const targetY = groundY - (enemy.awakened ? 62 : 46) + Math.sin(enemy.bobPhase * (enemy.awakened ? 5.2 : 3.6)) * 22;
-              enemy.y += (targetY - enemy.y) * Math.min(1, dt * 6);
-              enemy.vy = 0;
+              enemy.y += (targetY - enemy.y) * Math.min(1, dt * 6); enemy.vy = 0;
             } else {
               enemy.vy += 1320 * dt; enemy.y += enemy.vy * dt;
               if (enemy.y >= groundY) { enemy.y = groundY; enemy.vy = 0; }
@@ -2165,10 +2148,8 @@
                   triggerCutinCustom(meta.sub, enemy.name, meta.name, meta.color); playTone(130, 0.3, "sawtooth", 0.11);
                 }
               }
-
               const dx = player.x - enemy.x, absDx = Math.abs(dx);
               const isRangedEnemy = ["bowArc", "ranged", "bee", "bomberBoss", "matsuriBoss", "goddessBoss"].includes(enemy.pattern);
-
               if (enemy.aiState === "idle" && bossChargeTimer <= 0) {
                 enemy.facing = dx >= 0 ? 1 : -1;
                 if (!isRangedEnemy && absDx > 95 && enemy.guardTimer <= 0) enemy.x += Math.sign(dx) * enemy.speed * dt;
@@ -2215,8 +2196,9 @@
           drawFudoMyooEffect();
           drawPlayer(player.x, player.y, player.facing);
           drawEnemy(enemy);
+          drawRengokuDarknessOverlay(w, h);
           drawRengokuFlurryEffect();
-          drawBomberExplosionEffect();
+          drawBomberExplosionEffect(dt);
 
           if (waveBeamTimer > 0) {
             const beamW = waveBeamFacing > 0 ? w - player.x : player.x;
@@ -2232,7 +2214,7 @@
           }
           for (let i = slashes.length - 1; i >= 0; i--) { const sl = slashes[i]; sl.life -= dt; const alpha = Math.max(0, sl.life / sl.maxLife); ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = sl.color; ctx.lineWidth = 7 * alpha + 2; ctx.beginPath(); ctx.arc(sl.x - sl.facing * 12, sl.y, sl.len * 0.55, sl.facing > 0 ? -0.95 : Math.PI - 0.95, sl.facing > 0 ? 0.95 : Math.PI + 0.95); ctx.stroke(); ctx.restore(); if (sl.life <= 0) slashes.splice(i, 1); }
           for (let i = sparks.length - 1; i >= 0; i--) { const sp = sparks[i]; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt; ctx.fillStyle = sp.color; ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2); ctx.fill(); if (sp.life <= 0) sparks.splice(i, 1); }
-          for (let i = popups.length - 1; i >= 0; i--) { const p = popups[i]; p.life -= dt; p.y -= 36 * dt; ctx.globalAlpha = Math.max(0, p.life / 0.78); ctx.fillStyle = p.color; ctx.font = "900 15px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y); if (p.life <= 0) popups.splice(i, 1); }
+          for (let i = popups.length - 1; i >= 0; i--) { const p = popups[i]; p.life -= dt; p.y -= 36 * dt; ctx.globalAlpha = Math.max(0, p.life / 0.85); ctx.fillStyle = p.color; ctx.font = "900 16px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y); if (p.life <= 0) popups.splice(i, 1); }
           ctx.globalAlpha = 1; drawWinBanner(w, h);
         }
         ctx.restore();
