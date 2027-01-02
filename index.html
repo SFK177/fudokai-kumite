@@ -480,14 +480,12 @@
       let waveBeamFacing = 1;
       let waveBeamY = 0;
 
-      // 必殺技専用エフェクト状態
       let fudoMyooEffect = { active: false, timer: 0, maxLife: 1.45, x: 0, y: 0, facing: 1 };
-      let rengokuFlurryEffect = { active: false, timer: 0, maxLife: 2.45, x: 0, y: 0, facing: 1, hitTimer: 0 };
-      let bomberKickPhase = "none"; // "none" | "jump" | "dive"
+      let rengokuFlurryEffect = { active: false, timer: 0, maxLife: 0.95, x: 0, y: 0, facing: 1, hitTimer: 0 };
+      let bomberKickPhase = "none";
       let bomberKickTimer = 0;
       let bomberExplosionEffect = { active: false, timer: 0, maxLife: 1.35, x: 0, y: 0, particles: [] };
 
-      // 敵登場画面の火の粉パーティクル
       const revealEmbers = Array.from({ length: 34 }, (_, i) => ({
         xRatio: (i * 0.031 + Math.random() * 0.03) % 1,
         yOffset: Math.random() * 1.0,
@@ -725,8 +723,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v31_wa_bg";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v31_wa_bg";
+      const STORAGE_KEY = "fudokai_kumite_v33_rengoku_short";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v33_rengoku_short";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       function readPermanentRoboUnlocked() {
@@ -1050,9 +1048,29 @@
             targetCtx.fillStyle = key === "ninja2" ? "#ef4444" : "#facc15"; targetCtx.fillRect(-24, -16, 48, 6);
             drawEyes(key === "ninja2" ? "#ef4444" : "#facc15", true);
           } else if (key === "dragon" || key === "goldDragon") {
-            targetCtx.fillStyle = flash ? "#fff" : (key === "goldDragon" ? "#b45309" : "#b91c1c");
-            targetCtx.beginPath(); targetCtx.moveTo(-26, 14); targetCtx.lineTo(28, 8); targetCtx.lineTo(36, -12); targetCtx.lineTo(10, -20); targetCtx.lineTo(-22, -14); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
-            drawEyes("#facc15", true);
+            const isGold = key === "goldDragon";
+            const mainCol = flash ? "#fff" : (isGold ? "#d97706" : "#dc2626");
+            const darkCol = flash ? "#fff" : (isGold ? "#92400e" : "#7f1d1d");
+            targetCtx.fillStyle = darkCol;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-16, -8); targetCtx.lineTo(-48, -36); targetCtx.lineTo(-36, -6); targetCtx.lineTo(-46, 12); targetCtx.lineTo(-18, 12);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath();
+            targetCtx.moveTo(16, -8); targetCtx.lineTo(48, -36); targetCtx.lineTo(36, -6); targetCtx.lineTo(46, 12); targetCtx.lineTo(18, 12);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#fef08a";
+            targetCtx.beginPath(); targetCtx.moveTo(-14, -18); targetCtx.lineTo(-32, -44); targetCtx.lineTo(-4, -22); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath(); targetCtx.moveTo(14, -18); targetCtx.lineTo(32, -44); targetCtx.lineTo(4, -22); targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = mainCol;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-24, -18); targetCtx.lineTo(24, -18); targetCtx.lineTo(34, 4); targetCtx.lineTo(26, 22); targetCtx.lineTo(-26, 22); targetCtx.lineTo(-34, 4);
+            targetCtx.closePath(); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.fillStyle = "#ffffff";
+            targetCtx.beginPath(); targetCtx.moveTo(-14, 14); targetCtx.lineTo(-10, 26); targetCtx.lineTo(-6, 14); targetCtx.closePath(); targetCtx.fill();
+            targetCtx.beginPath(); targetCtx.moveTo(14, 14); targetCtx.lineTo(10, 26); targetCtx.lineTo(6, 14); targetCtx.closePath(); targetCtx.fill();
+            targetCtx.fillStyle = "#fb923c";
+            targetCtx.beginPath(); targetCtx.moveTo(28, 8); targetCtx.lineTo(48, 2); targetCtx.lineTo(42, 14); targetCtx.lineTo(50, 20); targetCtx.lineTo(26, 18); targetCtx.closePath(); targetCtx.fill();
+            drawEyes("#fef08a", true);
           } else if (key === "giant") {
             targetCtx.fillStyle = flash ? "#fff" : "#f0b27a";
             targetCtx.beginPath(); targetCtx.roundRect(-28, -18, 56, 42, 10); targetCtx.fill(); targetCtx.stroke();
@@ -1249,11 +1267,11 @@
             matchStats.hitsLanded += 1; enemy.guardTimer = 0;
             enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.24;
             enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 10 : knock)));
-            rengokuFlurryEffect = { active: true, timer: 2.45, maxLife: 2.45, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
+            rengokuFlurryEffect = { active: true, timer: 0.95, maxLife: 0.95, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
             addPopup(enemy.x, enemy.y - 125, `煉獄・連撃!! -${dmg}`, "#fb923c");
             checkBossAwaken(); checkEnemyDefeated();
           } else {
-            rengokuFlurryEffect = { active: true, timer: 1.8, maxLife: 1.8, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
+            rengokuFlurryEffect = { active: true, timer: 0.75, maxLife: 0.75, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
             addPopup(player.x, player.y - 125, "煉獄!!", "#fb923c");
           }
           player.recoveryTimer = Math.max(player.recoveryTimer, recovery * 0.65);
@@ -1641,7 +1659,6 @@
         }
       }
 
-      // 不動明王エフェクト描画（のぴた「不動拳」ヒット時）
       function drawFudoMyooEffect() {
         if (!fudoMyooEffect.active) return;
         const p = 1 - fudoMyooEffect.timer / fudoMyooEffect.maxLife;
@@ -1678,12 +1695,11 @@
         ctx.restore();
       }
 
-      // 煉獄の暗転＆発光連撃エフェクト描画（さねお「煉獄」ヒット時）
       function drawRengokuDarknessOverlay(w, h) {
         if (!rengokuFlurryEffect.active) return;
         const p = 1 - rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife;
-        const fadeIn = Math.min(1, p / 0.12);
-        const fadeOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+        const fadeIn = Math.min(1, p / 0.16);
+        const fadeOut = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
         ctx.save();
         ctx.fillStyle = `rgba(3, 3, 6, ${0.88 * fadeIn * fadeOut})`;
         ctx.fillRect(-20, -20, w + 40, h + 40);
@@ -1693,7 +1709,7 @@
       function drawRengokuFlurryEffect() {
         if (!rengokuFlurryEffect.active) return;
         const p = 1 - rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife;
-        const alpha = p > 0.8 ? Math.max(0, (1 - p) / 0.2) : 1;
+        const alpha = p > 0.72 ? Math.max(0, (1 - p) / 0.28) : 1;
         ctx.save();
         ctx.translate(rengokuFlurryEffect.x, rengokuFlurryEffect.y - 54);
         ctx.globalAlpha = alpha;
@@ -1714,7 +1730,6 @@
         ctx.restore();
       }
 
-      // ボンバーキック超爆発エフェクト描画（Gやん「ボンバーキック」着弾時）
       function drawBomberExplosionEffect(dt) {
         if (!bomberExplosionEffect.active) return;
         const p = 1 - bomberExplosionEffect.timer / bomberExplosionEffect.maxLife;
@@ -1722,7 +1737,6 @@
         ctx.save();
         ctx.translate(bomberExplosionEffect.x, bomberExplosionEffect.y);
 
-        // キノコ雲・爆炎コア
         ctx.globalAlpha = Math.min(1, alpha * 1.2);
         ctx.fillStyle = "#dc2626";
         ctx.beginPath(); ctx.arc(0, -34, 48 + p * 95, 0, Math.PI * 2); ctx.fill();
@@ -1732,7 +1746,6 @@
         ctx.fillStyle = "#fef08a";
         ctx.beginPath(); ctx.arc(0, -34, 18 + p * 44, 0, Math.PI * 2); ctx.fill();
 
-        // 三重衝撃波リング
         for (let rIdx = 0; rIdx < 3; rIdx++) {
           const rp = Math.max(0, Math.min(1, p * 1.25 - rIdx * 0.16));
           if (rp <= 0) continue;
@@ -1742,7 +1755,6 @@
           ctx.beginPath(); ctx.arc(0, -28, 26 + rp * (185 + rIdx * 35), 0, Math.PI * 2); ctx.stroke();
         }
 
-        // 飛散パーティクル
         for (const pt of bomberExplosionEffect.particles) {
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
@@ -1755,7 +1767,6 @@
       }
 
       function drawStageBackground(w, h, groundY, stage, isBoss) {
-        // 25面：神々しい背景
         if (stage === TOTAL_STAGES) {
           const divine = ctx.createLinearGradient(0, 0, 0, groundY);
           divine.addColorStop(0, "#fffbeb"); divine.addColorStop(0.45, "#fde68a"); divine.addColorStop(1, "#b45309");
@@ -1766,7 +1777,6 @@
           ctx.restore();
           ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(w * 0.5, groundY * 0.30, 66 + Math.sin(flameTick * 2.5) * 4, 0, Math.PI * 2); ctx.stroke();
-          // 天の階段
           ctx.fillStyle = "rgba(255,255,255,0.55)";
           for (let s = 0; s < 6; s++) {
             const sw = 120 + s * 42;
@@ -1779,7 +1789,6 @@
           return;
         }
 
-        // 23・24面：神殿風
         if (stage === 23 || stage === 24) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
           templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#0f172a");
@@ -1795,7 +1804,6 @@
           ctx.fillStyle = "#991b1b";
           ctx.beginPath(); ctx.moveTo(w * 0.14, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.86, 42); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
-          // 賽銭箱
           ctx.fillStyle = "#451a03"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5;
           ctx.fillRect(w * 0.5 - 48, groundY - 34, 96, 34); ctx.strokeRect(w * 0.5 - 48, groundY - 34, 96, 34);
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
@@ -1804,7 +1812,6 @@
           return;
         }
 
-        // ボス戦（5・10・15・20面）はそのまま維持
         if (isBoss && [5, 10, 15, 20].includes(stage)) {
           const skullBg = ctx.createLinearGradient(0, 0, 0, groundY);
           skullBg.addColorStop(0, "#140614"); skullBg.addColorStop(0.55, "#4c0519"); skullBg.addColorStop(1, "#1c1917");
@@ -1823,12 +1830,10 @@
           return;
         }
 
-        // 通常ステージ：和の道場背景（障子・掛け軸・木柱・畳）
         const wallGrad = ctx.createLinearGradient(0, 0, 0, groundY);
         wallGrad.addColorStop(0, "#d6c7a8"); wallGrad.addColorStop(1, "#b8a47e");
         ctx.fillStyle = wallGrad; ctx.fillRect(-20, -20, w + 40, groundY + 20);
 
-        // 障子戸
         const shojiTop = 44, shojiH = Math.max(90, groundY - 82);
         ctx.fillStyle = "#f5efe0"; ctx.fillRect(24, shojiTop, w - 48, shojiH);
         ctx.strokeStyle = "#5c3a21"; ctx.lineWidth = 3;
@@ -1843,7 +1848,6 @@
           ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(w - 24, y); ctx.stroke();
         }
 
-        // 中央の掛け軸「一念不動」
         const kakemonoW = Math.min(126, w * 0.24), kakemonoX = w * 0.5 - kakemonoW / 2;
         ctx.fillStyle = "#292524"; ctx.fillRect(kakemonoX - 8, 22, kakemonoW + 16, 12);
         ctx.fillStyle = "#efe6d5"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 3;
@@ -1851,13 +1855,11 @@
         ctx.fillStyle = "#1c1917"; ctx.font = "900 22px serif"; ctx.textAlign = "center";
         ctx.fillText("一念不動", w * 0.5, 96);
 
-        // 木の柱・梁
         ctx.fillStyle = "#4a2c18";
         ctx.fillRect(-20, 0, w + 40, 26);
         ctx.fillRect(14, 0, 18, groundY);
         ctx.fillRect(w - 32, 0, 18, groundY);
 
-        // 畳・縁
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#9e9368");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
@@ -1943,15 +1945,53 @@
 
       function drawDragonBoss(e, flash, atkRatio) {
         const isGold = e.kind === "goldDragon";
-        const flap = Math.sin(e.bobPhase * 7.5) * 24;
-        ctx.save(); ctx.translate(e.x, e.y - 36 + Math.sin(e.bobPhase * 3.2) * 8);
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#92400e" : "#991b1b"); ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-e.facing * 8, -28); ctx.lineTo(-e.facing * 72, -68 + flap); ctx.lineTo(-e.facing * 52, -12 + flap * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#d97706" : "#dc2626"); ctx.beginPath(); ctx.ellipse(0, 4, 44, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.save(); ctx.translate(e.facing * (42 + atkRatio * 18), -18);
-        ctx.fillStyle = flash ? "#fff" : (isGold ? "#b45309" : "#dc2626"); ctx.beginPath(); ctx.roundRect(-16, -24, 52, 30, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(e.facing * 14, -10, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.restore(); ctx.restore();
+        const flap = Math.sin(e.bobPhase * 7.5) * 28;
+        const mainCol = flash ? "#fff" : (isGold ? "#d97706" : "#dc2626");
+        const darkCol = flash ? "#fff" : (isGold ? "#92400e" : "#7f1d1d");
+        ctx.save(); ctx.translate(e.x, e.y);
+
+        ctx.fillStyle = "rgba(0,0,0,0.42)"; ctx.beginPath(); ctx.ellipse(0, 2, 48, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
+        ctx.fillStyle = darkCol;
+        ctx.beginPath(); ctx.roundRect(-28, -28, 18, 28, 5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(10, -28, 18, 28, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-36, 2); ctx.lineTo(-20, 2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(36, 2); ctx.lineTo(20, 2); ctx.closePath(); ctx.fill();
+
+        ctx.save(); ctx.translate(-e.facing * 26, -34);
+        ctx.fillStyle = mainCol;
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(-e.facing * 48, -18 + Math.sin(e.bobPhase * 6) * 8); ctx.lineTo(-e.facing * 36, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = darkCol;
+        ctx.beginPath();
+        ctx.moveTo(-e.facing * 6, -54);
+        ctx.lineTo(-e.facing * 82, -106 + flap);
+        ctx.lineTo(-e.facing * 56, -42 + flap * 0.45);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = mainCol;
+        ctx.beginPath(); ctx.ellipse(0, -44 + Math.sin(e.bobPhase * 3.2) * 5, 42, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath(); ctx.moveTo(i * 14 - 5, -64); ctx.lineTo(i * 14, -80); ctx.lineTo(i * 14 + 5, -64); ctx.closePath(); ctx.fill();
+        }
+
+        ctx.save(); ctx.translate(e.facing * (38 + atkRatio * 18), -62 + Math.sin(e.bobPhase * 3.2) * 5);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.moveTo(-6, -16); ctx.lineTo(-e.facing * 28, -42); ctx.lineTo(8, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = mainCol;
+        ctx.beginPath(); ctx.roundRect(-20, -22, 54, 30, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.moveTo(e.facing * 24, 8); ctx.lineTo(e.facing * 28, 18); ctx.lineTo(e.facing * 18, 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(e.facing * 12, -8, 5.5, 0, Math.PI * 2); ctx.fill();
+        if (atkRatio > 0.25) {
+          ctx.fillStyle = "#fb923c";
+          ctx.beginPath(); ctx.moveTo(e.facing * 34, -4); ctx.lineTo(e.facing * (68 + atkRatio * 24), -12); ctx.lineTo(e.facing * (58 + atkRatio * 20), 6); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        ctx.restore();
       }
 
       function drawEnemy(e) {
@@ -1967,11 +2007,21 @@
         }
         if (e.kind === "dragon" || e.kind === "goldDragon") { drawDragonBoss(e, flash, atkRatio); ctx.restore(); return; }
         const scale = e.kind === "chibi" ? 0.88 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.24 : 1.04;
+        const stride = Math.sin(e.bobPhase * 9) * 5;
         ctx.save(); ctx.translate(e.x + atkRatio * 14 * e.facing, e.y);
+
+        ctx.fillStyle = "rgba(0,0,0,0.36)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
+
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
+        ctx.fillStyle = flash ? "#fff" : "#1e293b";
+        ctx.beginPath(); ctx.roundRect(-17 * scale, -26 * scale + stride * 0.5, 13 * scale, 26 * scale - stride * 0.5, 4); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(4 * scale, -26 * scale - stride * 0.5, 13 * scale, 26 * scale + stride * 0.5, 4); ctx.fill(); ctx.stroke();
+
         ctx.fillStyle = flash ? "#fff" : "#292524";
         ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
+
         ctx.save(); ctx.translate(e.facing * (22 * scale + atkRatio * 32), -42 * scale); drawWeaponShape(e.weapon, e.facing, -0.45 + atkRatio * 1.25); ctx.restore();
+
         drawFacePortrait(enemyHeadCtx, e.kind, 128, 128, e.facing < 0, e.stage, true, flash);
         const headSize = 58 * scale; ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -54 * scale - headSize + 14 * scale, headSize, headSize);
         ctx.restore(); ctx.restore();
@@ -1986,7 +2036,6 @@
         ctx.fillStyle = "#fef3c7"; ctx.font = "700 14px system-ui, sans-serif"; ctx.fillText(winBanner.breakdown, w / 2, h * 0.60); ctx.restore();
       }
 
-      // 敵登場画面：炎の舌＆火の粉背景
       function drawFlameBackground(w, h, t) {
         const bg = ctx.createLinearGradient(0, h, 0, 0);
         bg.addColorStop(0, "#7f1d1d"); bg.addColorStop(0.38, "#991b1b"); bg.addColorStop(0.72, "#3b0712"); bg.addColorStop(1, "#09090b");
@@ -2152,13 +2201,36 @@
               const isRangedEnemy = ["bowArc", "ranged", "bee", "bomberBoss", "matsuriBoss", "goddessBoss"].includes(enemy.pattern);
               if (enemy.aiState === "idle" && bossChargeTimer <= 0) {
                 enemy.facing = dx >= 0 ? 1 : -1;
-                if (!isRangedEnemy && absDx > 95 && enemy.guardTimer <= 0) enemy.x += Math.sign(dx) * enemy.speed * dt;
+                if (isRangedEnemy) {
+                  if (absDx < 165 && enemy.jumpCooldown <= 0 && enemy.y >= groundY - 2) {
+                    enemy.vy = -540;
+                    enemy.jumpCooldown = 1.65;
+                    enemy.aiState = "leapBack";
+                    enemy.stateTimer = 0.55;
+                    enemy.dashVx = (player.x < w * 0.5 ? 1 : -1) * (enemy.speed * 2.15);
+                    addPopup(enemy.x, enemy.y - 96, "飛び退き!", "#38bdf8");
+                  } else if (absDx < 220) {
+                    const retreatDir = dx >= 0 ? -1 : 1;
+                    enemy.x = Math.max(54, Math.min(w - 54, enemy.x + retreatDir * enemy.speed * 0.85 * dt));
+                  } else if (absDx > 430) {
+                    enemy.x = Math.max(54, Math.min(w - 54, enemy.x + Math.sign(dx) * enemy.speed * 0.65 * dt));
+                  }
+                } else if (absDx > 95 && enemy.guardTimer <= 0) {
+                  enemy.x += Math.sign(dx) * enemy.speed * dt;
+                }
                 enemy.atkTimer -= dt;
                 if (enemy.atkTimer <= 0) {
                   const atkDmg = Math.round(enemy.atk * (enemy.awakened ? 1.18 : 1.0));
                   enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24;
                   if (isRangedEnemy) projectiles.push({ x: enemy.x + enemy.facing * 32, y: enemy.y - 36, vx: enemy.facing * 325, vy: 0, grav: 0, dmg: atkDmg, color: "#facc15", fromPlayer: false, life: 2.6 });
                   else if (absDx <= 115) damagePlayer(atkDmg);
+                }
+              } else if (enemy.aiState === "leapBack") {
+                enemy.stateTimer -= dt;
+                enemy.x = Math.max(54, Math.min(w - 54, enemy.x + enemy.dashVx * dt));
+                enemy.facing = player.x >= enemy.x ? 1 : -1;
+                if (enemy.stateTimer <= 0 && enemy.y >= groundY - 2) {
+                  enemy.aiState = "idle";
                 }
               }
             }
