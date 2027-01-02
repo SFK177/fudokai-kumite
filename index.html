@@ -352,19 +352,19 @@
           <canvas class="card-face" data-face="nopita" width="96" height="96"></canvas>
           <div class="char-name">のぴた</div>
           <div class="char-role">バランス型</div>
-          <div class="char-spec">必殺：不動拳<br>パンチ＆ケリ連携</div>
+          <div class="char-spec">必殺：不動拳<br>不動明王が降臨</div>
         </button>
         <button class="char-card" data-char="saneo" type="button">
           <canvas class="card-face" data-face="saneo" width="96" height="96"></canvas>
           <div class="char-name">さねお</div>
           <div class="char-role">スピード型</div>
-          <div class="char-spec">必殺：煉獄<br>炎の高速突進</div>
+          <div class="char-spec">必殺：煉獄<br>炎の高速連撃</div>
         </button>
         <button class="char-card" data-char="gyan" type="button">
           <canvas class="card-face" data-face="gyan" width="96" height="96"></canvas>
           <div class="char-name">Gやん</div>
           <div class="char-role">パワー型</div>
-          <div class="char-spec">必殺：ボンバーキック<br>跳躍爆炎回し蹴り</div>
+          <div class="char-spec">必殺：ボンバーキック<br>跳躍飛び蹴り爆破</div>
         </button>
         <button id="roboCard" class="char-card locked" data-char="robo" type="button">
           <canvas class="card-face" data-face="robo" width="96" height="96"></canvas>
@@ -482,6 +482,13 @@
       let waveBeamFacing = 1;
       let waveBeamY = 0;
 
+      // 必殺技専用エフェクト状態
+      let fudoMyooEffect = { active: false, timer: 0, maxLife: 1.35, x: 0, y: 0, facing: 1 };
+      let rengokuFlurryEffect = { active: false, timer: 0, maxLife: 0.72, x: 0, y: 0, facing: 1, hitTimer: 0 };
+      let bomberKickPhase = "none"; // "none" | "jump" | "dive"
+      let bomberKickTimer = 0;
+      let bomberExplosionEffect = { active: false, timer: 0, maxLife: 0.85, x: 0, y: 0 };
+
       function triggerCutinCustom(topSub, charLabel, skillLabel, color) {
         if (!cutinBanner || !cutinChar || !cutinSkill || !cutinTame) return;
         cutinTame.textContent = topSub;
@@ -590,52 +597,6 @@
         } catch {}
       }
 
-      // 必殺技ボイス「やー！」
-      function playSpecialVoiceYaa(charId) {
-        if (!bgmEnabled) return;
-        try {
-          if (window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance("やー！");
-            utter.lang = "ja-JP";
-            utter.pitch = charId === "gyan" ? 0.72 : charId === "robo" ? 0.55 : charId === "saneo" ? 1.25 : 1.05;
-            utter.rate = 1.15;
-            utter.volume = 1.0;
-            window.speechSynthesis.speak(utter);
-          }
-        } catch {}
-
-        // 合成気合ボイス（環境でTTSが鳴らない場合の保険＆迫力補強）
-        ensureAudio();
-        if (!audioCtx) return;
-        try {
-          const t = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const form = audioCtx.createBiquadFilter();
-          const gain = audioCtx.createGain();
-          osc.type = "sawtooth";
-          const baseFreq = charId === "gyan" ? 150 : charId === "robo" ? 120 : charId === "saneo" ? 235 : 205;
-          osc.frequency.setValueAtTime(baseFreq, t);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.32, t + 0.09);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, t + 0.34);
-
-          form.type = "bandpass";
-          form.frequency.setValueAtTime(950, t);
-          form.frequency.exponentialRampToValueAtTime(1450, t + 0.14);
-          form.Q.setValueAtTime(2.6, t);
-
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-
-          osc.connect(form);
-          form.connect(gain);
-          gain.connect(bgmGain || audioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.4);
-        } catch {}
-      }
-
       function playDarkEnemyAppearSe() {
         playTone(92, 0.45, "sawtooth", 0.12, 0);
         playTone(97.5, 0.45, "sawtooth", 0.09, 0.05);
@@ -663,7 +624,6 @@
           const awakened = boss && enemy.awakened;
 
           if (st === TOTAL_STAGES) {
-            // 25面：壮大な神の音楽
             const m = GOD_MELODY[bgmStep % GOD_MELODY.length];
             const b = GOD_BASS[bgmStep % GOD_BASS.length];
             playTone(m, 0.26, "triangle", awakened ? 0.105 : 0.092);
@@ -671,31 +631,26 @@
             if (bgmStep % 2 === 0) playTone(m * 1.5, 0.18, "sine", 0.032, 0.06);
             if (b > 0) playTone(b, 0.28, "sawtooth", 0.065);
           } else if (st === 23 || st === 24) {
-            // 23〜24面：神殿風
             const m = TEMPLE_MELODY[bgmStep % TEMPLE_MELODY.length];
             const b = TEMPLE_BASS[bgmStep % TEMPLE_BASS.length];
             playTone(m, 0.28, "sine", 0.095);
             if (m > 0) playTone(m * 2, 0.22, "triangle", 0.025, 0.08);
             if (b > 0) playTone(b, 0.32, "triangle", 0.08);
           } else if (st === 20) {
-            // 20面ボス：お祭り音楽
             const m = MATSURI_MELODY[bgmStep % MATSURI_MELODY.length] * (awakened ? 1.05 : 1);
             const b = MATSURI_BASS[bgmStep % MATSURI_BASS.length];
             playTone(m, 0.12, "square", 0.068);
             if (b > 0) playTone(b, 0.14, "triangle", 0.11);
             if (bgmStep % 2 === 0) playTone(2400, 0.03, "square", 0.042);
           } else if (st >= 16 && st <= 22) {
-            // 16〜22面：軽快なバトル音楽
             const m = UPBEAT_MELODY[bgmStep % UPBEAT_MELODY.length] * (awakened ? 1.05 : 1);
             const b = UPBEAT_BASS[bgmStep % UPBEAT_BASS.length];
             playTone(m, 0.11, "triangle", 0.088);
             if (b > 0) playTone(b, 0.11, "square", 0.062);
             if (bgmStep % 2 === 1) playTone(3200, 0.025, "square", 0.024);
           } else if (boss) {
-            const mel = BOSS_MELODY;
-            const bass = BOSS_BASS;
-            const m = mel[bgmStep % mel.length] * (awakened ? 1.06 : 1);
-            const b = bass[bgmStep % bass.length];
+            const m = BOSS_MELODY[bgmStep % BOSS_MELODY.length] * (awakened ? 1.06 : 1);
+            const b = BOSS_BASS[bgmStep % BOSS_BASS.length];
             playTone(m, 0.14, "sawtooth", awakened ? 0.09 : 0.075);
             if (b > 0) playTone(b, 0.14, "square", 0.075);
             if (bgmStep % 2 === 1) playTone(1800, 0.035, "square", 0.028);
@@ -783,8 +738,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v29_perm_robo_voice";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v29_perm_robo_voice";
+      const STORAGE_KEY = "fudokai_kumite_v30_special_fx";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v30_special_fx";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       function readPermanentRoboUnlocked() {
@@ -1294,12 +1249,34 @@
 
       function tryJump() {
         ensureAudio(); startBgm();
-        if (titleScreen?.classList.contains("show") || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || specialChargeTimer > 0 || bossChargeTimer > 0 || player.defeated || isExhausted() || player.recoveryTimer > 0) return;
+        if (titleScreen?.classList.contains("show") || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || specialChargeTimer > 0 || bossChargeTimer > 0 || bomberKickPhase !== "none" || player.defeated || isExhausted() || player.recoveryTimer > 0) return;
         const groundY = Math.max(200, window.innerHeight * 0.68);
         const onGround = player.y >= groundY - 2;
         const maxJumps = prog.hasDoubleJump ? 2 : 1;
         if (onGround) { player.vy = -520; player.jumpsUsed = 1; playTone(440, 0.08, "triangle", 0.08); }
         else if (player.jumpsUsed < maxJumps) { player.vy = -480; player.jumpsUsed += 1; addSparks(player.x, player.y, "#38bdf8", 6); playTone(587, 0.09, "triangle", 0.08); }
+      }
+
+      function triggerBomberExplosion(targetX, targetY, dmg) {
+        bomberExplosionEffect = { active: true, timer: 0.85, maxLife: 0.85, x: targetX, y: targetY };
+        hitstop = 0.18;
+        triggerShake(12, 0.28);
+        playTone(82, 0.42, "sawtooth", 0.14, 0);
+        playTone(145, 0.28, "square", 0.10, 0.05);
+        addSparks(targetX, targetY - 28, "#facc15", 32);
+        addSparks(targetX, targetY - 28, "#ef4444", 24);
+        addPopup(targetX, targetY - 125, "大 爆 破!!", "#facc15");
+        if (enemy.alive && !enemy.defeated) {
+          matchStats.hitsLanded += 1;
+          enemy.guardTimer = 0;
+          enemy.hp = Math.max(0, enemy.hp - dmg);
+          enemy.hitFlash = 0.22;
+          enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 20 : 68)));
+          addPopup(enemy.x, enemy.y - 95, `-${dmg}`, "#facc15");
+          checkBossAwaken();
+          checkEnemyDefeated();
+        }
+        updateHud();
       }
 
       function executeSpecialRelease(charId) {
@@ -1327,30 +1304,57 @@
 
         if (charId === "saneo") {
           player.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x - player.facing * 52));
-          reach += 135; dmg = Math.round(dmg * 1.95); knock = 42;
+          reach += 145; dmg = Math.round(dmg * 2.05); knock = 44;
           addSlash(player.x + player.facing * 58, player.y - 54, player.facing, "#fb923c", 112); addSparks(player.x, player.y - 48, "#ef4444", 18);
-          projectiles.push({ x: player.x + player.facing * 42, y: player.y - 48, vx: player.facing * 460, vy: 0, grav: 0, dmg: Math.max(4, Math.round(dmg * 0.4)), color: "#fb923c", fromPlayer: true, life: 0.7 });
           playTone(180, 0.26, "sawtooth", 0.11);
-        } else if (charId === "gyan") {
-          player.vy = -440; player.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x - player.facing * 64));
-          reach += 125; dmg = Math.round(dmg * 2.1); knock = 56; recovery = 0.34;
-          addSlash(player.x + player.facing * 50, player.y - 56, player.facing, "#facc15", 108); addSparks(enemy.x, enemy.y - 52, "#facc15", 24);
-          playTone(120, 0.3, "sawtooth", 0.12);
-        } else {
-          player.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x - player.facing * 64));
-          reach += 110; dmg = Math.round(dmg * 1.85); knock = 44;
-          addSlash(player.x + player.facing * 52, player.y - 54, player.facing, "#38bdf8", 98); addSparks(enemy.x, enemy.y - 52, "#38bdf8", 20);
-          playTone(220, 0.24, "sawtooth", 0.1);
+          hitstop = 0.14; triggerShake(11, 0.16);
+          if (enemy.alive && !enemy.defeated && Math.abs(enemy.x - player.x) <= reach) {
+            matchStats.hitsLanded += 1; enemy.guardTimer = 0;
+            enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.24;
+            enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 10 : knock)));
+            rengokuFlurryEffect = { active: true, timer: 0.72, maxLife: 0.72, x: enemy.x, y: enemy.y, facing: player.facing, hitTimer: 0 };
+            addPopup(enemy.x, enemy.y - 125, `煉獄・連撃!! -${dmg}`, "#fb923c");
+            checkBossAwaken(); checkEnemyDefeated();
+          } else {
+            addPopup(player.x, player.y - 125, "煉獄!!", "#fb923c");
+          }
+          player.recoveryTimer = Math.max(player.recoveryTimer, recovery * 0.65);
+          updateHud(); return;
         }
 
-        hitstop = 0.14; triggerShake(11, 0.14); addPopup(player.x, player.y - 125, `${meta.name}!!`, meta.color);
-        const dist = Math.abs(enemy.x - player.x);
-        if (dist <= reach && enemy.alive && !enemy.defeated) {
-          matchStats.hitsLanded += 1; enemy.guardTimer = 0; enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.14;
+        if (charId === "gyan") {
+          // ジャンプしてから飛び蹴りを出して爆破
+          bomberKickPhase = "jump";
+          bomberKickTimer = 0.26;
+          player.vy = -560;
+          player.moveType = "jumpKick";
+          player.atkAnim = 0.55;
+          player.atkDuration = 0.55;
+          addSparks(player.x, player.y, "#facc15", 14);
+          addPopup(player.x, player.y - 115, "ジャンプ!!", "#facc15");
+          playTone(360, 0.14, "triangle", 0.10);
+          updateHud(); return;
+        }
+
+        // のぴた：不動拳（ヒット時に不動明王が出現）
+        player.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x - player.facing * 64));
+        reach += 120; dmg = Math.round(dmg * 1.95); knock = 46;
+        addSlash(player.x + player.facing * 52, player.y - 54, player.facing, "#38bdf8", 98);
+        playTone(220, 0.24, "sawtooth", 0.1);
+        hitstop = 0.16; triggerShake(12, 0.18);
+        if (enemy.alive && !enemy.defeated && Math.abs(enemy.x - player.x) <= reach) {
+          matchStats.hitsLanded += 1; enemy.guardTimer = 0;
+          enemy.hp = Math.max(0, enemy.hp - dmg); enemy.hitFlash = 0.22;
           enemy.x = Math.max(48, Math.min(window.innerWidth - 48, enemy.x + player.facing * (enemy.boss ? 12 : knock)));
-          player.recoveryTimer = Math.max(player.recoveryTimer, recovery * 0.65);
-          addSparks(enemy.x, enemy.y - 54, meta.color, 18); addPopup(enemy.x, enemy.y - 95, `-${dmg}`, meta.color); checkBossAwaken(); checkEnemyDefeated();
-        } else { player.recoveryTimer = Math.max(player.recoveryTimer, recovery); }
+          fudoMyooEffect = { active: true, timer: 1.35, maxLife: 1.35, x: enemy.x, y: enemy.y, facing: player.facing };
+          playTone(110, 0.55, "sawtooth", 0.12, 0.05);
+          addSparks(enemy.x, enemy.y - 54, "#f59e0b", 26);
+          addPopup(enemy.x, enemy.y - 125, `不動拳!! -${dmg}`, "#facc15");
+          checkBossAwaken(); checkEnemyDefeated();
+        } else {
+          addPopup(player.x, player.y - 125, "不動拳!!", "#38bdf8");
+        }
+        player.recoveryTimer = Math.max(player.recoveryTimer, recovery * 0.65);
         updateHud();
       }
 
@@ -1404,7 +1408,7 @@
 
       function tryAttack(isSpecial = false, roboMode = null) {
         ensureAudio(); startBgm();
-        if (titleScreen?.classList.contains("show") || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || specialChargeTimer > 0 || bossChargeTimer > 0 || player.defeated || !enemy.alive || enemy.defeated) return;
+        if (titleScreen?.classList.contains("show") || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || specialChargeTimer > 0 || bossChargeTimer > 0 || bomberKickPhase !== "none" || player.defeated || !enemy.alive || enemy.defeated) return;
         if (isExhausted()) { addPopup(player.x, player.y - 95, "息切れ!", "#fda4af"); return; }
         if (!isSpecial && (player.atkCooldown > 0 || player.recoveryTimer > 0)) return;
 
@@ -1428,7 +1432,6 @@
           if (player.special < player.maxSpecial) { addPopup(player.x, player.y - 95, `SP ${Math.floor(player.special)}%`, "#38bdf8"); return; }
           player.special = 0; specialChargeTimer = 0.56; pendingSpecialCharId = prog.charId;
           triggerCutin(prog.charId);
-          playSpecialVoiceYaa(prog.charId);
           playTone(140, 0.22, "sawtooth", 0.09, 0); playTone(280, 0.25, "triangle", 0.09, 0.18);
           updateHud(); return;
         }
@@ -1545,7 +1548,7 @@
             updateHud(); return;
           }
           player.defeated = true; player.defeatTimer = PLAYER_DEFEAT_DURATION; player.guarding = false;
-          specialChargeTimer = 0; pendingSpecialCharId = null; bossChargeTimer = 0; pendingBossSpecial = false;
+          specialChargeTimer = 0; pendingSpecialCharId = null; bossChargeTimer = 0; pendingBossSpecial = false; bomberKickPhase = "none";
           addSparks(player.x, player.y - 48, "#ef4444", 22); addPopup(player.x, player.y - 115, "ダウン...", "#f87171");
           playTone(260, 0.16, "sawtooth", 0.1, 0); playTone(190, 0.22, "sawtooth", 0.1, 0.14); playTone(120, 0.35, "sine", 0.11, 0.30);
           syncPlayerRecordToHallOfFame(); prog.stage = 1; writeSave(); saveRuntimeState();
@@ -1661,6 +1664,7 @@
         prog.charId = selectedCharId; syncCharBodyClass(); prog.stage = stage; writeSave(); syncPlayerRecordToHallOfFame();
         syncStatsForLevel(true); player.exhaustedTimer = 0; player.recoveryTimer = 0; player.special = 0; player.combo = 0; player.vy = 0; player.defeated = false; player.defeatTimer = 0;
         specialChargeTimer = 0; pendingSpecialCharId = null; bossChargeTimer = 0; pendingBossSpecial = false; bossAwakenFlashTimer = 0; pendingWinPayload = null; waveBeamTimer = 0;
+        bomberKickPhase = "none"; bomberKickTimer = 0; fudoMyooEffect.active = false; rengokuFlurryEffect.active = false; bomberExplosionEffect.active = false;
         player.x = Math.max(60, window.innerWidth * 0.2);
         matchStats.atkPresses = 0; matchStats.hitsLanded = 0; matchStats.guardsSucceeded = 0; matchStats.justGuards = 0; matchStats.guardCrushes = 0; matchStats.exhaustedCount = 0;
         projectiles.length = 0; sparks.length = 0; slashes.length = 0; hazards.length = 0; winBanner.active = false;
@@ -1700,7 +1704,7 @@
         const stBar = document.getElementById("stBar"); stBar.style.width = `${(player.stamina / player.maxStamina) * 100}%`; stBar.classList.toggle("st-exhausted", isExhausted());
         document.getElementById("spBar").style.width = `${(player.special / player.maxSpecial) * 100}%`;
         document.getElementById("xpBar").style.width = `${Math.min(100, (prog.xp / prog.nextXp) * 100)}%`;
-        document.getElementById("stStatus").textContent = player.defeated ? "ダウン中..." : isHachimakiActive() ? "気合覚醒!" : specialChargeTimer > 0 ? "ため中..." : isExhausted() ? `息切れ (${player.exhaustedTimer.toFixed(1)}s)` : player.recoveryTimer > 0 ? "硬直中" : player.guarding ? "ガード中" : "";
+        document.getElementById("stStatus").textContent = player.defeated ? "ダウン中..." : isHachimakiActive() ? "気合覚醒!" : specialChargeTimer > 0 ? "ため中..." : bomberKickPhase !== "none" ? "飛び蹴り中!" : isExhausted() ? `息切れ (${player.exhaustedTimer.toFixed(1)}s)` : player.recoveryTimer > 0 ? "硬直中" : player.guarding ? "ガード中" : "";
         document.getElementById("stageText").textContent = `${enemy.stage}/${TOTAL_STAGES}面`; document.getElementById("enemyTitle").textContent = enemy.name;
         document.getElementById("enemyHpText").textContent = `${Math.ceil(enemy.hp)}`; document.getElementById("enemyHpBar").style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
         const awakenBadge = document.getElementById("enemyAwakenBadge");
@@ -1714,6 +1718,101 @@
           spBtn.textContent = (SPECIAL_META[prog.charId]?.name || "必殺").slice(0, 4);
           spBtn.classList.toggle("ready", player.special >= player.maxSpecial && !player.guarding && specialChargeTimer <= 0 && !player.defeated);
         }
+      }
+
+      // 不動明王エフェクト描画（のぴた「不動拳」ヒット時）
+      function drawFudoMyooEffect() {
+        if (!fudoMyooEffect.active) return;
+        const p = 1 - fudoMyooEffect.timer / fudoMyooEffect.maxLife;
+        const alpha = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8);
+        const scale = 0.65 + Math.min(0.45, p * 0.9);
+        ctx.save();
+        ctx.translate(fudoMyooEffect.x, fudoMyooEffect.y - 68);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+
+        // 迦楼羅炎（燃える光背）
+        for (let i = 0; i < 18; i++) {
+          const ang = (Math.PI * 2 * i) / 18 + flameTick * 1.4;
+          const r = 74 + Math.sin(flameTick * 16 + i * 1.7) * 10;
+          ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#f59e0b";
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang - 0.14) * 58, Math.sin(ang - 0.14) * 58);
+          ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          ctx.lineTo(Math.cos(ang + 0.14) * 58, Math.sin(ang + 0.14) * 58);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+
+        // 不動明王の体・岩座
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 58, 56, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-36, -12, 72, 68, 16); ctx.fill(); ctx.stroke();
+
+        // 右手：降魔の剣
+        ctx.save(); ctx.translate(46, 4); ctx.rotate(-0.2);
+        ctx.fillStyle = "#facc15"; ctx.fillRect(-5, -48, 10, 58);
+        ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.moveTo(-8, -48); ctx.lineTo(0, -76); ctx.lineTo(8, -48); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // 左手：羂索（けんさく）
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(-44, 18, 14, 0, Math.PI * 2); ctx.stroke();
+
+        // 顔・三眼・牙
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(0, -28, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(0, -40, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(-16, -32, 10, 5); ctx.fillRect(6, -32, 10, 5);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.moveTo(-10, -16); ctx.lineTo(-7, -9); ctx.lineTo(-4, -16); ctx.moveTo(4, -16); ctx.lineTo(7, -9); ctx.lineTo(10, -16); ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 煉獄の連打・連撃エフェクト描画（さねお「煉獄」ヒット時）
+      function drawRengokuFlurryEffect() {
+        if (!rengokuFlurryEffect.active) return;
+        const alpha = Math.max(0, rengokuFlurryEffect.timer / rengokuFlurryEffect.maxLife);
+        ctx.save();
+        ctx.translate(rengokuFlurryEffect.x, rengokuFlurryEffect.y - 54);
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < 9; i++) {
+          const ang = (i * 0.72) + flameTick * 18;
+          const len = 46 + (i % 3) * 20;
+          ctx.strokeStyle = i % 2 === 0 ? "#fb923c" : "#fef08a";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * -len, Math.sin(ang) * -len * 0.65);
+          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len * 0.65);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(0, 0, 56 + Math.sin(flameTick * 30) * 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // ボンバーキック爆破エフェクト描画（Gやん「ボンバーキック」着弾時）
+      function drawBomberExplosionEffect() {
+        if (!bomberExplosionEffect.active) return;
+        const p = 1 - bomberExplosionEffect.timer / bomberExplosionEffect.maxLife;
+        const alpha = Math.max(0, 1 - p);
+        const r1 = 30 + p * 155;
+        const r2 = 16 + p * 105;
+        ctx.save();
+        ctx.translate(bomberExplosionEffect.x, bomberExplosionEffect.y - 36);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath(); ctx.arc(0, 0, r1 * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(0, 0, r2 * 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 8 * alpha;
+        ctx.beginPath(); ctx.arc(0, 0, r1, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4 * alpha;
+        ctx.beginPath(); ctx.arc(0, 0, r2, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
 
       function drawStageBackground(w, h, groundY, stage, isBoss) {
@@ -1740,14 +1839,12 @@
           templeSky.addColorStop(0.52, stage === 23 ? "#4c1d95" : "#1d4ed8");
           templeSky.addColorStop(1, "#d97706");
           ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-
           ctx.save(); ctx.translate(w * 0.5, groundY * 0.36);
           ctx.fillStyle = "rgba(254, 240, 138, 0.16)"; ctx.beginPath(); ctx.arc(0, 0, 135 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "rgba(250, 204, 21, 0.72)"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
-
           for (const ratio of [0.08, 0.24, 0.76, 0.92]) {
             const px = w * ratio;
             const pillarGrad = ctx.createLinearGradient(px - 26, 0, px + 26, 0);
@@ -1760,23 +1857,9 @@
           ctx.fillStyle = "#991b1b";
           ctx.beginPath(); ctx.moveTo(w * 0.16, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.84, 42); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
-
-          for (let i = 0; i < 14; i++) {
-            const gx = ((i * 97 + flameTick * 24) % (w + 40)) - 20;
-            const gy = ((i * 53 + Math.sin(flameTick * 2 + i) * 18) % Math.max(100, groundY - 30));
-            ctx.fillStyle = "rgba(254, 240, 138, 0.65)";
-            ctx.beginPath(); ctx.arc(gx, gy, 2.5 + (i % 3), 0, Math.PI * 2); ctx.fill();
-          }
-
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
           floor.addColorStop(0, "#44403c"); floor.addColorStop(1, "#1c1917");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.55)"; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(-20, groundY + 2); ctx.lineTo(w + 20, groundY + 2); ctx.stroke();
-          for (let i = 0; i <= 7; i++) {
-            const topX = (w / 7) * i; const botX = topX + (topX - w / 2) * 0.35;
-            ctx.beginPath(); ctx.moveTo(topX, groundY); ctx.lineTo(botX, h + 20); ctx.stroke();
-          }
           return;
         }
 
@@ -1790,13 +1873,7 @@
           ctx.fillRect(cx - 32, cy + 36, 64, 42);
           ctx.fillStyle = "#140614";
           ctx.beginPath(); ctx.arc(cx - 22, cy - 4, 14, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 4, 14, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.moveTo(cx, cy + 12); ctx.lineTo(cx - 8, cy + 28); ctx.lineTo(cx + 8, cy + 28); ctx.closePath(); ctx.fill();
           ctx.restore();
-          for (const fx of [w * 0.16, w * 0.84]) {
-            const flicker = Math.sin(flameTick * 12 + fx) * 6;
-            ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(fx, groundY - 12, 16 + flicker * 0.2, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(fx, groundY - 10, 7, 0, Math.PI * 2); ctx.fill();
-          }
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
           floor.addColorStop(0, "#3f2e3e"); floor.addColorStop(1, "#18181b");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
@@ -1815,64 +1892,16 @@
         const sky = ctx.createLinearGradient(0, 0, 0, groundY);
         sky.addColorStop(0, cTop); sky.addColorStop(0.55, cMid); sky.addColorStop(1, cBot);
         ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
-
-        ctx.fillStyle = band === 3 ? "rgba(254, 249, 195, 0.85)" : "rgba(255, 247, 237, 0.58)";
-        ctx.beginPath(); ctx.arc(w * 0.76, groundY * 0.24, 34, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = "rgba(20, 30, 28, 0.45)";
-        ctx.beginPath(); ctx.moveTo(-20, groundY);
-        ctx.lineTo(w * 0.16, groundY * 0.65); ctx.lineTo(w * 0.38, groundY * 0.79);
-        ctx.lineTo(w * 0.62, groundY * 0.56); ctx.lineTo(w * 0.84, groundY * 0.74);
-        ctx.lineTo(w + 20, groundY * 0.62); ctx.lineTo(w + 20, groundY); ctx.closePath(); ctx.fill();
-
-        const tx = w * 0.5, ty = groundY;
-        ctx.fillStyle = "#b91c1c";
-        ctx.fillRect(tx - 58, ty - 118, 12, 118);
-        ctx.fillRect(tx + 46, ty - 118, 12, 118);
-        ctx.fillRect(tx - 82, ty - 124, 164, 14);
-        ctx.fillRect(tx - 70, ty - 98, 140, 10);
-        ctx.fillStyle = "#1c1917";
-        ctx.fillRect(tx - 88, ty - 130, 176, 8);
-
-        const drawBamboo = (bx, bw, color) => {
-          ctx.fillStyle = color;
-          ctx.fillRect(bx, -10, bw, groundY + 10);
-          ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
-          for (let ny = 24; ny < groundY; ny += 34) ctx.fillRect(bx - 1, ny, bw + 2, 3);
-        };
-        for (const r of [0.05, 0.10, 0.16, 0.84, 0.90, 0.95]) {
-          drawBamboo(w * r, 10, r < 0.5 ? "#2d5a4c" : "#23493d");
-        }
-
-        ctx.fillStyle = "rgba(20, 35, 28, 0.72)";
-        for (const side of [-1, 1]) {
-          const sx = side < 0 ? 0 : w;
-          ctx.beginPath(); ctx.ellipse(sx + side * 62, 46, 78, 22, side * -0.14, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(sx + side * 110, 74, 46, 14, side * -0.08, 0, Math.PI * 2); ctx.fill();
-        }
-
-        for (const lx of [w * 0.22, w * 0.78]) {
-          ctx.fillStyle = "#78716c";
-          ctx.fillRect(lx - 14, groundY - 12, 28, 12);
-          ctx.fillRect(lx - 6, groundY - 40, 12, 28);
-          ctx.fillStyle = "#fef08a";
-          ctx.fillRect(lx - 10, groundY - 56, 20, 16);
-          ctx.fillStyle = "#57534e";
-          ctx.beginPath(); ctx.moveTo(lx - 22, groundY - 56); ctx.lineTo(lx, groundY - 72); ctx.lineTo(lx + 22, groundY - 56); ctx.closePath(); ctx.fill();
-        }
-
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
         ctx.fillStyle = "#14532d"; ctx.fillRect(-20, groundY, w + 40, 7);
-        ctx.strokeStyle = "rgba(92, 83, 59, 0.45)"; ctx.lineWidth = 1.5;
-        for (let tyLine = groundY + 26; tyLine < h + 20; tyLine += 26) { ctx.beginPath(); ctx.moveTo(-20, tyLine); ctx.lineTo(w + 20, tyLine); ctx.stroke(); }
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
         ctx.save(); ctx.scale(facing, 1); ctx.rotate(swing); ctx.lineWidth = 2.6; ctx.strokeStyle = "#1c1917";
-        if (weapon === "shield") { ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.roundRect(4, -28, 18, 56, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#d4af37"; ctx.beginPath(); ctx.arc(13, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-        else if (weapon === "bomb") { ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(18, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(24, -12, 5, 0, Math.PI * 2); ctx.fill(); }
+        if (weapon === "shield") { ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.roundRect(4, -28, 18, 56, 7); ctx.fill(); ctx.stroke(); }
+        else if (weapon === "bomb") { ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(18, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         else if (weapon === "fan") { ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 28, -0.9, 0.4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
         else if (weapon === "staff") { ctx.fillStyle = "#78350f"; ctx.fillRect(-14, -3, 52, 6); ctx.strokeRect(-14, -3, 52, 6); ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(40, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         else if (weapon === "hammer") { ctx.fillStyle = "#78350f"; ctx.fillRect(-10, -2.5, 42, 5); ctx.strokeRect(-10, -2.5, 42, 5); ctx.fillStyle = "#64748b"; ctx.fillRect(24, -16, 18, 32); ctx.strokeRect(24, -16, 18, 32); }
@@ -1901,17 +1930,13 @@
           ctx.translate(-x, -y);
         }
         ctx.translate(x + lean, y);
-
-        if (prog.hasDoubleJump && !player.defeated) { ctx.strokeStyle = "rgba(56, 189, 248, 0.55)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 2, 34 * scale, 9, 0, 0, Math.PI * 2); ctx.stroke(); }
-        if (prog.hasWaveSkill && !player.defeated) { ctx.strokeStyle = "rgba(250, 204, 21, 0.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -44, 34 * scale + Math.sin(flameTick * 10) * 2, 0, Math.PI * 2); ctx.stroke(); }
-        if (isHachimakiActive() && !player.defeated) { ctx.strokeStyle = "rgba(239, 68, 68, 0.75)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -48, 38 + Math.sin(flameTick * 14) * 5, 0, Math.PI * 2); ctx.stroke(); }
-        if (specialChargeTimer > 0) { const c = SPECIAL_META[prog.charId]?.color || "#38bdf8"; ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -48, 22 + (0.56 - specialChargeTimer) * 75, 0, Math.PI * 2); ctx.stroke(); }
+        if (bomberKickPhase === "dive") ctx.rotate(facing * 0.45);
 
         ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 28 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
 
-        const legExt = isKickMove ? atkRatio * 34 : 0;
-        const legLift = player.moveType === "highKick" ? -28 * atkRatio : player.moveType === "roundKick" ? -18 * atkRatio : -8 * atkRatio;
+        const legExt = isKickMove ? atkRatio * 38 : 0;
+        const legLift = bomberKickPhase === "dive" ? -26 : (player.moveType === "highKick" ? -28 * atkRatio : -8 * atkRatio);
         ctx.fillStyle = prog.charId === "robo" ? "#334155" : prog.charId === "saneo" ? "#1d4ed8" : prog.charId === "gyan" ? "#ea580c" : "#f1f5f9";
         ctx.beginPath(); ctx.roundRect(-17 * scale, -26 * scale, 13 * scale, 26 * scale, 4); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(4 * scale, -26 * scale + legLift, 13 * scale + legExt, 26 * scale, 4); ctx.fill(); ctx.stroke();
@@ -1930,9 +1955,7 @@
 
         if (equippedSword) {
           ctx.save(); ctx.translate(handX, handY); ctx.scale(facing, 1); ctx.rotate(-0.55 + atkRatio * 1.45);
-          ctx.fillStyle = "#78350f"; ctx.fillRect(-10, -2.5, 14, 5); ctx.strokeRect(-10, -2.5, 14, 5);
-          ctx.fillStyle = "#facc15"; ctx.fillRect(2, -10, 5, 20); ctx.strokeRect(2, -10, 5, 20);
-          ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(7, -4); ctx.lineTo(56, -2); ctx.lineTo(66, 0); ctx.lineTo(56, 3); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(56, -2); ctx.lineTo(66, 0); ctx.lineTo(56, 3); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
 
@@ -1950,34 +1973,15 @@
 
       function drawDragonBoss(e, flash, atkRatio) {
         const isGold = e.kind === "goldDragon";
-        const flap = Math.sin(e.bobPhase * 7.5) * 24, tailWave = Math.sin(e.bobPhase * 6) * 12;
+        const flap = Math.sin(e.bobPhase * 7.5) * 24;
         ctx.save(); ctx.translate(e.x, e.y - 36 + Math.sin(e.bobPhase * 3.2) * 8);
-        if (e.awakened) {
-          ctx.strokeStyle = "rgba(239, 68, 68, 0.85)"; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.arc(0, 0, 62 + Math.sin(flameTick * 16) * 6, 0, Math.PI * 2); ctx.stroke();
-        }
-        ctx.strokeStyle = flash ? "#fff" : (isGold ? "#b45309" : "#b91c1c"); ctx.lineWidth = 12;
-        ctx.beginPath(); ctx.moveTo(-e.facing * 24, 10); ctx.quadraticCurveTo(-e.facing * 68, -10 + tailWave, -e.facing * 92, 6 - tailWave); ctx.stroke();
         ctx.fillStyle = flash ? "#fff" : (isGold ? "#92400e" : "#991b1b"); ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-e.facing * 8, -28); ctx.lineTo(-e.facing * 72, -68 + flap); ctx.lineTo(-e.facing * 52, -12 + flap * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = flash ? "#fff" : (isGold ? "#d97706" : "#dc2626"); ctx.beginPath(); ctx.ellipse(0, 4, 44, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.translate(e.facing * (42 + atkRatio * 18), -18);
         ctx.fillStyle = flash ? "#fff" : (isGold ? "#b45309" : "#dc2626"); ctx.beginPath(); ctx.roundRect(-16, -24, 52, 30, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.moveTo(-6, -22); ctx.lineTo(-22, -46); ctx.lineTo(8, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(e.facing * 14, -10, 5, 0, Math.PI * 2); ctx.fill();
         ctx.restore(); ctx.restore();
-      }
-
-      function drawBeeMount(e, flash) {
-        const wingFlap = Math.sin(e.bobPhase * 28) * 16;
-        ctx.save(); ctx.translate(0, -10); ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
-        ctx.fillStyle = "rgba(224, 242, 254, 0.78)";
-        ctx.beginPath(); ctx.ellipse(-6, -24 + wingFlap * 0.35, 24, 9 + Math.abs(wingFlap) * 0.25, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.moveTo(-e.facing * 38, -4); ctx.lineTo(-e.facing * 56, 4); ctx.lineTo(-e.facing * 38, 12); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = flash ? "#fff" : "#facc15"; ctx.beginPath(); ctx.ellipse(0, 4, 42, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#1c1917"; for (const sx of [-18, -4, 10]) ctx.fillRect(sx - 4, -12, 8, 32);
-        ctx.fillStyle = flash ? "#fff" : "#f59e0b"; ctx.beginPath(); ctx.arc(e.facing * 36, 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.restore();
       }
 
       function drawEnemy(e) {
@@ -1991,43 +1995,13 @@
           ctx.rotate(-e.facing * fallRatio * (Math.PI * 0.45));
           ctx.translate(-e.x, -e.y);
         }
-        if (e.awakened && !e.defeated) {
-          const awMeta = BOSS_AWAKEN_META[e.kind] || { color: "#fb7185" };
-          ctx.save(); ctx.strokeStyle = awMeta.color; ctx.lineWidth = 4; ctx.globalAlpha = 0.72 + Math.sin(flameTick * 16) * 0.22;
-          ctx.beginPath(); ctx.arc(e.x, e.y - 52, 54 + Math.sin(flameTick * 14) * 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
         if (e.kind === "dragon" || e.kind === "goldDragon") { drawDragonBoss(e, flash, atkRatio); ctx.restore(); return; }
         const scale = e.kind === "chibi" ? 0.88 : (e.kind === "giant" || e.kind === "sumo" || e.boss) ? 1.24 : 1.04;
-        const step = Math.sin(e.bobPhase * 8) * 3;
         ctx.save(); ctx.translate(e.x + atkRatio * 14 * e.facing, e.y);
-
-        if (e.kind === "bee") {
-          ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.ellipse(0, 26, 38, 7, 0, 0, Math.PI * 2); ctx.fill();
-          drawBeeMount(e, flash);
-          ctx.translate(0, -34 + Math.sin(e.bobPhase * 6) * 4);
-        } else if (e.kind === "matsuri") {
-          ctx.fillStyle = "#92400e"; ctx.fillRect(-52, -16, 104, 8); ctx.strokeRect(-52, -16, 104, 8);
-          ctx.fillStyle = "#d4af37"; ctx.fillRect(-34, -36, 68, 22); ctx.strokeRect(-34, -36, 68, 22);
-          ctx.translate(0, -24 + Math.sin(e.bobPhase * 10) * 4);
-        } else if (e.kind === "goddess") {
-          ctx.translate(0, -20 + Math.sin(e.bobPhase * 4) * 8);
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.7)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -56, 48, 0, Math.PI * 2); ctx.stroke();
-        } else {
-          ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(0, 2, 30 * scale, 7, 0, 0, Math.PI * 2); ctx.fill();
-        }
         ctx.lineWidth = 3; ctx.strokeStyle = "#1c1917";
-
-        ctx.fillStyle = e.kind === "kappa" ? "#16a34a" : e.kind === "sumo" ? "#f0b27a" : "#292524";
-        ctx.beginPath(); ctx.roundRect(-17 * scale, -24 * scale + step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(5 * scale, -24 * scale - step * 0.3, 12 * scale, 24 * scale, 4); ctx.fill(); ctx.stroke();
-
-        const bodyColor = flash ? "#fff" : e.kind === "kappa" ? "#16a34a" : e.kind === "pirate" ? "#7f1d1d" : e.kind === "sumo" ? "#f0b27a" : e.kind === "samurai" ? "#334155" : e.kind === "tengu" ? "#1c1917" : e.kind === "oni" ? "#991b1b" : e.kind === "wizard" ? "#4c1d95" : e.kind === "giant" ? "#f0b27a" : e.kind === "goddess" ? "#e0f2fe" : e.kind === "bomber" ? "#1f2937" : e.kind === "matsuri" ? "#dc2626" : e.kind === "bee" ? "#eab308" : "#292524";
-        ctx.fillStyle = bodyColor; ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
-
-        const reach = atkRatio * 42;
-        ctx.fillStyle = flash ? "#fff" : bodyColor;
-        ctx.beginPath(); ctx.roundRect(e.facing > 0 ? 6 * scale : -6 * scale - reach, -46 * scale, 14 + reach, 12, 6); ctx.fill(); ctx.stroke();
-        ctx.save(); ctx.translate(e.facing * (22 * scale + reach), -42 * scale); drawWeaponShape(e.weapon, e.facing, -0.45 + atkRatio * 1.25); ctx.restore();
+        ctx.fillStyle = flash ? "#fff" : "#292524";
+        ctx.beginPath(); ctx.roundRect(-21 * scale, -54 * scale, 42 * scale, 32 * scale, 6); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(e.facing * (22 * scale + atkRatio * 32), -42 * scale); drawWeaponShape(e.weapon, e.facing, -0.45 + atkRatio * 1.25); ctx.restore();
         drawFacePortrait(enemyHeadCtx, e.kind, 128, 128, e.facing < 0, e.stage, true, flash);
         const headSize = 58 * scale; ctx.drawImage(enemyHeadCtx.canvas, -headSize / 2, -54 * scale - headSize + 14 * scale, headSize, headSize);
         ctx.restore(); ctx.restore();
@@ -2046,12 +2020,6 @@
         const bg = ctx.createLinearGradient(0, h, 0, 0);
         bg.addColorStop(0, "#7f1d1d"); bg.addColorStop(0.42, "#991b1b"); bg.addColorStop(0.75, "#450a0a"); bg.addColorStop(1, "#09090b");
         ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-        const cols = 18, cw = Math.ceil(w / cols);
-        for (let i = 0; i < cols; i++) {
-          const wave = Math.sin(t * 7 + i * 0.9) * 0.5 + Math.cos(t * 4.5 + i * 1.4) * 0.5;
-          const fh = h * (0.28 + (wave * 0.5 + 0.5) * 0.42);
-          ctx.fillStyle = "rgba(234, 88, 12, 0.72)"; ctx.fillRect(i * cw, h - fh, cw + 1, fh);
-        }
       }
 
       function drawEnemyReveal(w, h) {
@@ -2082,6 +2050,20 @@
         if (enemy.y === 0) enemy.y = groundY;
         if (bossAwakenFlashTimer > 0) bossAwakenFlashTimer = Math.max(0, bossAwakenFlashTimer - dt);
 
+        // 必殺技エフェクトタイマー更新
+        if (fudoMyooEffect.active) { fudoMyooEffect.timer -= dt; if (fudoMyooEffect.timer <= 0) fudoMyooEffect.active = false; }
+        if (rengokuFlurryEffect.active) {
+          rengokuFlurryEffect.timer -= dt; rengokuFlurryEffect.hitTimer -= dt;
+          if (rengokuFlurryEffect.hitTimer <= 0 && enemy.alive && !enemy.defeated) {
+            rengokuFlurryEffect.hitTimer = 0.10;
+            addSparks(enemy.x + (Math.random() - 0.5) * 40, enemy.y - 36 - Math.random() * 44, "#fb923c", 6);
+            addSlash(enemy.x + (Math.random() - 0.5) * 32, enemy.y - 40 - Math.random() * 36, player.facing, "#fef08a", 54);
+            playTone(460 + Math.random() * 220, 0.05, "sawtooth", 0.06);
+          }
+          if (rengokuFlurryEffect.timer <= 0) rengokuFlurryEffect.active = false;
+        }
+        if (bomberExplosionEffect.active) { bomberExplosionEffect.timer -= dt; if (bomberExplosionEffect.timer <= 0) bomberExplosionEffect.active = false; }
+
         if (hitstop > 0) { hitstop = Math.max(0, hitstop - dt); }
         else if (!inSelect && !inShop && !gameOver) {
           if (waveBeamTimer > 0) waveBeamTimer = Math.max(0, waveBeamTimer - dt);
@@ -2094,11 +2076,34 @@
           } else if (player.defeated) {
             player.defeatTimer -= dt; player.vy += 1380 * dt; player.y += player.vy * dt;
             if (player.y >= groundY) { player.y = groundY; player.vy = 0; }
-            if (Math.random() < 0.35) addSparks(player.x, player.y - 34, "#ef4444", 2);
             if (player.defeatTimer <= 0) { player.defeated = false; showDefeatOverlay(); }
           } else if (specialChargeTimer > 0) {
             specialChargeTimer -= dt;
             if (specialChargeTimer <= 0 && pendingSpecialCharId) { const cid = pendingSpecialCharId; pendingSpecialCharId = null; executeSpecialRelease(cid); }
+          } else if (bomberKickPhase !== "none") {
+            bomberKickTimer -= dt;
+            if (bomberKickPhase === "jump") {
+              player.vy += 1200 * dt; player.y += player.vy * dt;
+              player.x += player.facing * 220 * dt;
+              if (bomberKickTimer <= 0) {
+                bomberKickPhase = "dive";
+                bomberKickTimer = 0.45;
+                player.facing = enemy.x >= player.x ? 1 : -1;
+                player.vy = 760;
+                addPopup(player.x, player.y - 110, "ボンバーキック!!", "#facc15");
+                playTone(220, 0.16, "sawtooth", 0.11);
+              }
+            } else if (bomberKickPhase === "dive") {
+              player.vy += 1500 * dt; player.y += player.vy * dt;
+              player.x = Math.max(48, Math.min(window.innerWidth - 48, player.x + player.facing * 560 * dt));
+              if (player.y >= groundY || bomberKickTimer <= 0) {
+                player.y = groundY; player.vy = 0;
+                bomberKickPhase = "none";
+                const s = spec();
+                const dmg = Math.round((s.atkBase + (prog.level - 1) * s.atkLv + prog.powerLv * 2) * 2.35);
+                triggerBomberExplosion(player.x + player.facing * 36, groundY, dmg);
+              }
+            }
           } else if (bossChargeTimer > 0) {
             bossChargeTimer -= dt;
             if (bossChargeTimer <= 0 && pendingBossSpecial) { pendingBossSpecial = false; executeBossSpecial(); }
@@ -2140,7 +2145,6 @@
 
             if (enemy.defeated) {
               enemy.defeatTimer -= dt;
-              if (Math.random() < 0.35) addSparks(enemy.x, enemy.y - 36, "#fb923c", 2);
               if (enemy.defeatTimer <= 0) {
                 enemy.alive = false;
                 const payload = pendingWinPayload || { gained: 500, gainedXp: 50, breakdown: "" }; pendingWinPayload = null;
@@ -2167,47 +2171,26 @@
 
               if (enemy.aiState === "idle" && bossChargeTimer <= 0) {
                 enemy.facing = dx >= 0 ? 1 : -1;
-                if (enemy.kind === "bee") {
-                  if (absDx < 165) enemy.x = Math.max(48, Math.min(w - 48, enemy.x - Math.sign(dx || 1) * enemy.speed * 0.9 * dt));
-                  else if (absDx > 310) enemy.x += Math.sign(dx) * enemy.speed * 0.85 * dt;
-                } else if (isRangedEnemy) {
-                  if (absDx < 120 && enemy.jumpCooldown <= 0 && enemy.y >= groundY - 2) { enemy.aiState = "leapOver"; enemy.dashVx = Math.sign(dx || -1) * 340; enemy.vy = -560; enemy.stateTimer = 0.55; enemy.jumpCooldown = 2.0; }
-                  else if (absDx < 220) enemy.x = Math.max(48, Math.min(w - 48, enemy.x - Math.sign(dx || 1) * enemy.speed * 0.95 * dt));
-                  else if (absDx > 360) enemy.x += Math.sign(dx) * enemy.speed * 0.65 * dt;
-                } else {
-                  const desiredDist = enemy.pattern === "dragonBoss" ? 190 : 95;
-                  if (absDx < 62 && enemy.jumpCooldown <= 0 && enemy.y >= groundY - 2 && Math.random() < 0.04) { enemy.aiState = "backstep"; enemy.stateTimer = 0.24; enemy.jumpCooldown = 2.4; }
-                  else if (absDx > desiredDist && enemy.guardTimer <= 0) enemy.x += Math.sign(dx) * enemy.speed * dt;
-                }
-
+                if (!isRangedEnemy && absDx > 95 && enemy.guardTimer <= 0) enemy.x += Math.sign(dx) * enemy.speed * dt;
                 enemy.atkTimer -= dt;
                 if (enemy.atkTimer <= 0) {
-                  const roll = Math.random();
                   const atkDmg = Math.round(enemy.atk * (enemy.awakened ? 1.18 : 1.0));
-                  if (enemy.pattern === "bomberBoss") { enemy.atkTimer = enemy.cd; hazards.push({ type: "bombRain", x: player.x, y: -40, vy: 420, warnTimer: 0.65, radius: 62, dmg: atkDmg, color: "#fb923c" }); }
-                  else if (enemy.pattern === "matsuriBoss") { enemy.atkTimer = enemy.cd; for (let k = 0; k < 4; k++) { const c = ["#f472b6", "#facc15", "#38bdf8", "#4ade80"][k]; projectiles.push({ x: enemy.x, y: groundY - 70, vx: enemy.facing * (240 + k * 45), vy: -110 + k * 55, grav: 90, dmg: Math.round(atkDmg * 0.55), color: c, fromPlayer: false, life: 2.2, shape: "confetti" }); } }
-                  else if (enemy.pattern === "goddessBoss") { enemy.atkTimer = enemy.cd; hazards.push({ type: "lightning", x: player.x, y: groundY, vy: 0, warnTimer: 0.72, strikeTimer: 0.22, radius: 44, dmg: atkDmg, color: "#38bdf8" }); }
-                  else if (!isRangedEnemy && absDx < 160 && roll < 0.28) { enemy.guardTimer = 0.85; enemy.atkTimer = 0.65; addPopup(enemy.x, enemy.y - 115, "ガード!", "#38bdf8"); }
-                  else if (roll < 0.24 || enemy.pattern === "dragonBoss") { enemy.aiState = "windup"; enemy.unblockable = true; enemy.stateTimer = enemy.awakened ? 0.44 : 0.58; enemy.dashVx = Math.sign(dx || -1) * (enemy.awakened ? 540 : 460); addPopup(enemy.x, enemy.y - 125, "赤溜め!", "#ef4444"); }
-                  else if (enemy.pattern === "swordDouble") { enemy.aiState = "windup"; enemy.unblockable = false; enemy.stateTimer = 0.34; enemy.pendingCombo = enemy.stage >= 5 ? 3 : 2; }
-                  else if (isRangedEnemy) { enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24; const grav = enemy.pattern === "bowArc" ? 580 : 0, vy = enemy.pattern === "bowArc" ? -280 : 0; projectiles.push({ x: enemy.x + enemy.facing * 32, y: enemy.y - 36, vx: enemy.facing * 325, vy, grav, dmg: atkDmg, color: "#facc15", fromPlayer: false, life: 2.6 }); }
-                  else { enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24; if (absDx <= 115) damagePlayer(atkDmg); }
+                  enemy.atkTimer = enemy.cd; enemy.atkAnim = 0.24;
+                  if (isRangedEnemy) projectiles.push({ x: enemy.x + enemy.facing * 32, y: enemy.y - 36, vx: enemy.facing * 325, vy: 0, grav: 0, dmg: atkDmg, color: "#facc15", fromPlayer: false, life: 2.6 });
+                  else if (absDx <= 115) damagePlayer(atkDmg);
                 }
-              } else if (enemy.aiState === "leapOver") { enemy.x = Math.max(48, Math.min(w - 48, enemy.x + enemy.dashVx * dt)); enemy.stateTimer -= dt; if (enemy.stateTimer <= 0 && enemy.y >= groundY - 2) { enemy.facing = player.x >= enemy.x ? 1 : -1; enemy.aiState = "idle"; enemy.atkTimer = Math.min(enemy.atkTimer, 0.45); } }
-              else if (enemy.aiState === "backstep") { enemy.x = Math.max(48, Math.min(w - 48, enemy.x - enemy.facing * 390 * dt)); enemy.stateTimer -= dt; if (enemy.stateTimer <= 0) enemy.aiState = "idle"; }
-              else if (enemy.aiState === "windup") { enemy.stateTimer -= dt; if (enemy.stateTimer <= 0) { if (enemy.unblockable) { enemy.aiState = "dash"; enemy.stateTimer = 0.42; enemy.atkAnim = 0.38; } else if (enemy.pattern === "swordDouble") { enemy.atkAnim = 0.24; enemy.x = Math.max(48, Math.min(w - 48, enemy.x + enemy.facing * 42)); if (Math.abs(player.x - enemy.x) <= 145) damagePlayer(Math.round(enemy.atk * (enemy.awakened ? 1.18 : 1.0)), "#ef4444", false); enemy.pendingCombo -= 1; if (enemy.pendingCombo > 0) enemy.stateTimer = 0.22; else { enemy.aiState = "idle"; enemy.atkTimer = enemy.cd + 0.25; } } } }
-              else if (enemy.aiState === "dash") { enemy.x = Math.max(48, Math.min(w - 48, enemy.x + enemy.dashVx * dt)); if (player.y >= groundY - 36 && Math.abs(player.x - enemy.x) <= 115) damagePlayer(Math.round(enemy.atk * (enemy.awakened ? 1.55 : 1.4)), "#ef4444", true); enemy.stateTimer -= dt; if (enemy.stateTimer <= 0) { enemy.aiState = "idle"; enemy.unblockable = false; enemy.stunTimer = 0.45; enemy.atkTimer = enemy.cd + 0.2; } }
+              }
             }
 
             for (let i = hazards.length - 1; i >= 0; i--) {
               const hz = hazards[i];
               if (hz.warnTimer > 0) { hz.warnTimer -= dt; continue; }
               if (hz.type === "lightning") {
-                if (hz.strikeTimer === 0.25 || hz.strikeTimer === 0.22) { addSparks(hz.x, groundY - 24, "#38bdf8", 16); playTone(880, 0.14, "sawtooth", 0.1); if (Math.abs(player.x - hz.x) <= hz.radius) damagePlayer(hz.dmg, "#38bdf8", true); }
+                if (hz.strikeTimer === 0.25 || hz.strikeTimer === 0.22) { addSparks(hz.x, groundY - 24, "#38bdf8", 16); if (Math.abs(player.x - hz.x) <= hz.radius) damagePlayer(hz.dmg, "#38bdf8", true); }
                 hz.strikeTimer -= dt; if (hz.strikeTimer <= 0) hazards.splice(i, 1);
               } else {
                 hz.y += hz.vy * dt;
-                if (hz.y >= groundY - 8) { addSparks(hz.x, groundY - 12, hz.color, 20); triggerShake(8, 0.12); playTone(90, 0.2, "sawtooth", 0.1); if (Math.abs(player.x - hz.x) <= hz.radius) damagePlayer(hz.dmg, hz.color, true); hazards.splice(i, 1); }
+                if (hz.y >= groundY - 8) { addSparks(hz.x, groundY - 12, hz.color, 20); if (Math.abs(player.x - hz.x) <= hz.radius) damagePlayer(hz.dmg, hz.color, true); hazards.splice(i, 1); }
               }
             }
 
@@ -2229,10 +2212,11 @@
           drawEnemyReveal(w, h);
         } else {
           drawStageBackground(w, h, groundY, enemy.stage, enemy.boss);
-
-          if (bossAwakenFlashTimer > 0) {
-            ctx.save(); ctx.fillStyle = `rgba(239, 68, 68, ${Math.min(0.32, bossAwakenFlashTimer * 0.35)})`; ctx.fillRect(-20, -20, w + 40, h + 40); ctx.restore();
-          }
+          drawFudoMyooEffect();
+          drawPlayer(player.x, player.y, player.facing);
+          drawEnemy(enemy);
+          drawRengokuFlurryEffect();
+          drawBomberExplosionEffect();
 
           if (waveBeamTimer > 0) {
             const beamW = waveBeamFacing > 0 ? w - player.x : player.x;
@@ -2241,19 +2225,9 @@
             ctx.fillStyle = "#ffffff"; ctx.fillRect(beamX, waveBeamY - 14, beamW, 28); ctx.restore();
           }
 
-          for (const hz of hazards) {
-            if (hz.warnTimer > 0) { ctx.fillStyle = hz.type === "lightning" ? "rgba(56,189,248,0.28)" : "rgba(239,68,68,0.28)"; ctx.beginPath(); ctx.ellipse(hz.x, groundY, hz.radius, 10, 0, 0, Math.PI * 2); ctx.fill(); }
-            else if (hz.type === "lightning") { ctx.fillStyle = "#e0f2fe"; ctx.fillRect(hz.x - 14, 0, 28, groundY); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 6; ctx.strokeRect(hz.x - 14, 0, 28, groundY); }
-            else { ctx.fillStyle = hz.color; ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.type === "bombRain" ? 18 : 22, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3; ctx.stroke(); }
-          }
-
-          drawPlayer(player.x, player.y, player.facing); drawEnemy(enemy);
           for (const p of projectiles) {
             ctx.save(); ctx.fillStyle = p.color || "#38bdf8";
-            if (p.shape === "confetti") { ctx.translate(p.x, p.y); ctx.rotate(flameTick * 12); ctx.fillRect(-7, -4, 14, 8); }
-            else if (p.shape === "laser") { ctx.fillRect(p.x - 36, p.y - 4, 72, 8); ctx.fillStyle = "#ffffff"; ctx.fillRect(p.x - 36, p.y - 1.5, 72, 3); }
-            else if (p.shape === "missile") { ctx.beginPath(); ctx.ellipse(p.x, p.y, 14, 7, Math.atan2(p.vy, p.vx), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(p.x - Math.sign(p.vx || 1) * 14, p.y, 5, 0, Math.PI * 2); ctx.fill(); }
-            else { ctx.beginPath(); ctx.ellipse(p.x, p.y, 18, 6, Math.atan2(p.vy, p.vx), 0, Math.PI * 2); ctx.fill(); }
+            ctx.beginPath(); ctx.ellipse(p.x, p.y, 18, 6, Math.atan2(p.vy, p.vx), 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
           for (let i = slashes.length - 1; i >= 0; i--) { const sl = slashes[i]; sl.life -= dt; const alpha = Math.max(0, sl.life / sl.maxLife); ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = sl.color; ctx.lineWidth = 7 * alpha + 2; ctx.beginPath(); ctx.arc(sl.x - sl.facing * 12, sl.y, sl.len * 0.55, sl.facing > 0 ? -0.95 : Math.PI - 0.95, sl.facing > 0 ? 0.95 : Math.PI + 0.95); ctx.stroke(); ctx.restore(); if (sl.life <= 0) slashes.splice(i, 1); }
