@@ -678,8 +678,8 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v27_wa_bg";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v27_wa_bg";
+      const STORAGE_KEY = "fudokai_kumite_v28_wa_bg_nolett";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v28_wa_bg_nolett";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
 
       const defaultSave = {
@@ -1612,7 +1612,7 @@
           return;
         }
 
-        // 23〜24面：神殿風
+        // 23〜24面：神殿風（文字なし）
         if (stage === 23 || stage === 24) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
           templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#172554");
@@ -1620,7 +1620,6 @@
           templeSky.addColorStop(1, "#d97706");
           ctx.fillStyle = templeSky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
 
-          // 神殿の光の輪・光条
           ctx.save(); ctx.translate(w * 0.5, groundY * 0.36);
           ctx.fillStyle = "rgba(254, 240, 138, 0.16)"; ctx.beginPath(); ctx.arc(0, 0, 135 + Math.sin(flameTick * 2) * 8, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "rgba(250, 204, 21, 0.72)"; ctx.lineWidth = 3;
@@ -1628,7 +1627,6 @@
           ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
 
-          // 神殿の朱柱・金装飾
           for (const ratio of [0.08, 0.24, 0.76, 0.92]) {
             const px = w * ratio;
             const pillarGrad = ctx.createLinearGradient(px - 26, 0, px + 26, 0);
@@ -1636,14 +1634,12 @@
             ctx.fillStyle = pillarGrad; ctx.fillRect(px - 22, 0, 44, groundY);
             ctx.fillStyle = "#facc15"; ctx.fillRect(px - 28, groundY - 24, 56, 24); ctx.fillRect(px - 28, 38, 56, 16);
           }
-          // 神殿の破風・梁
           ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 40);
           ctx.fillStyle = "#facc15"; ctx.fillRect(-20, 38, w + 40, 6);
           ctx.fillStyle = "#991b1b";
           ctx.beginPath(); ctx.moveTo(w * 0.16, 42); ctx.lineTo(w * 0.5, 4); ctx.lineTo(w * 0.84, 42); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
 
-          // 浮遊する神殿の光粒
           for (let i = 0; i < 14; i++) {
             const gx = ((i * 97 + flameTick * 24) % (w + 40)) - 20;
             const gy = ((i * 53 + Math.sin(flameTick * 2 + i) * 18) % Math.max(100, groundY - 30));
@@ -1651,7 +1647,6 @@
             ctx.beginPath(); ctx.arc(gx, gy, 2.5 + (i % 3), 0, Math.PI * 2); ctx.fill();
           }
 
-          // 石畳床
           const floor = ctx.createLinearGradient(0, groundY, 0, h);
           floor.addColorStop(0, "#44403c"); floor.addColorStop(1, "#1c1917");
           ctx.fillStyle = floor; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
@@ -1689,74 +1684,77 @@
           return;
         }
 
-        // 通常ステージ：和の道場＋遠景山並み・障子・掛け軸・行灯
+        // 通常ステージ：文字なしの和風背景（竹林・鳥居・松・石灯籠・畳）
         const band = Math.floor((stage - 1) / 5) % 4;
         const skyPalettes = [
-          ["#3b2d4a", "#8c5863", "#e6a87c"], // 夕暮れ道場
-          ["#1e3a5f", "#4b799f", "#d8c3a5"], // 藍の朝霧
-          ["#3f2328", "#9e4747", "#f2b880"], // 茜の組手場
-          ["#1b2a38", "#3d5a6c", "#b8c4c2"], // 月夜の道場
+          ["#1e3a2f", "#4d7c6f", "#d8e2dc"], // 竹林の朝霧
+          ["#2b2d42", "#8d5b6c", "#f3c69f"], // 夕凪の鳥居
+          ["#1b365d", "#4a777a", "#cde0d8"], // 湖畔の松原
+          ["#231942", "#5e548e", "#e0b1cb"], // 宵闇の庭
         ];
         const [cTop, cMid, cBot] = skyPalettes[band];
         const sky = ctx.createLinearGradient(0, 0, 0, groundY);
         sky.addColorStop(0, cTop); sky.addColorStop(0.55, cMid); sky.addColorStop(1, cBot);
         ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
 
-        // 月・太陽の円
-        ctx.fillStyle = band === 3 ? "rgba(254, 249, 195, 0.85)" : "rgba(254, 215, 170, 0.65)";
-        ctx.beginPath(); ctx.arc(w * 0.78, groundY * 0.25, 36, 0, Math.PI * 2); ctx.fill();
+        // 月・太陽
+        ctx.fillStyle = band === 3 ? "rgba(254, 249, 195, 0.85)" : "rgba(255, 247, 237, 0.58)";
+        ctx.beginPath(); ctx.arc(w * 0.76, groundY * 0.24, 34, 0, Math.PI * 2); ctx.fill();
 
         // 遠景の山並み
-        ctx.fillStyle = "rgba(30, 27, 36, 0.52)";
+        ctx.fillStyle = "rgba(20, 30, 28, 0.45)";
         ctx.beginPath(); ctx.moveTo(-20, groundY);
-        ctx.lineTo(w * 0.14, groundY * 0.62); ctx.lineTo(w * 0.34, groundY * 0.78);
-        ctx.lineTo(w * 0.56, groundY * 0.52); ctx.lineTo(w * 0.80, groundY * 0.74);
-        ctx.lineTo(w + 20, groundY * 0.58); ctx.lineTo(w + 20, groundY); ctx.closePath(); ctx.fill();
+        ctx.lineTo(w * 0.16, groundY * 0.65); ctx.lineTo(w * 0.38, groundY * 0.79);
+        ctx.lineTo(w * 0.62, groundY * 0.56); ctx.lineTo(w * 0.84, groundY * 0.74);
+        ctx.lineTo(w + 20, groundY * 0.62); ctx.lineTo(w + 20, groundY); ctx.closePath(); ctx.fill();
 
-        // 障子戸（左右）
-        const drawShoji = (sx, sw) => {
-          const sh = groundY * 0.74;
-          ctx.fillStyle = "rgba(254, 243, 199, 0.22)";
-          ctx.fillRect(sx, 28, sw, sh);
-          ctx.strokeStyle = "rgba(69, 26, 3, 0.75)"; ctx.lineWidth = 3;
-          ctx.strokeRect(sx, 28, sw, sh);
-          ctx.lineWidth = 1.5;
-          for (let gx = sx + 22; gx < sx + sw; gx += 22) { ctx.beginPath(); ctx.moveTo(gx, 28); ctx.lineTo(gx, 28 + sh); ctx.stroke(); }
-          for (let gy = 54; gy < 28 + sh; gy += 26) { ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx + sw, gy); ctx.stroke(); }
+        // 朱色の鳥居（中央奥・文字なし）
+        const tx = w * 0.5, ty = groundY;
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillRect(tx - 58, ty - 118, 12, 118);
+        ctx.fillRect(tx + 46, ty - 118, 12, 118);
+        ctx.fillRect(tx - 82, ty - 124, 164, 14);
+        ctx.fillRect(tx - 70, ty - 98, 140, 10);
+        ctx.fillStyle = "#1c1917";
+        ctx.fillRect(tx - 88, ty - 130, 176, 8);
+
+        // 竹林（左右）
+        const drawBamboo = (bx, bw, color) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(bx, -10, bw, groundY + 10);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+          for (let ny = 24; ny < groundY; ny += 34) ctx.fillRect(bx - 1, ny, bw + 2, 3);
         };
-        if (w >= 420) {
-          drawShoji(28, Math.min(140, w * 0.2));
-          drawShoji(w - Math.min(168, w * 0.2 + 28), Math.min(140, w * 0.2));
+        for (const r of [0.05, 0.10, 0.16, 0.84, 0.90, 0.95]) {
+          drawBamboo(w * r, 10, r < 0.5 ? "#2d5a4c" : "#23493d");
         }
 
-        // 中央の掛け軸（「一念不動」）
-        const kx = w * 0.5 - 34, ky = 42, kw = 68, kh = 96;
-        ctx.fillStyle = "#292524"; ctx.fillRect(kx - 4, ky - 5, kw + 8, kh + 10);
-        ctx.fillStyle = "#fef3c7"; ctx.fillRect(kx, ky, kw, kh);
-        ctx.fillStyle = "#1c1917"; ctx.font = "900 16px serif"; ctx.textAlign = "center";
-        ["一", "念", "不", "動"].forEach((ch, idx) => ctx.fillText(ch, w * 0.5, ky + 22 + idx * 20));
-        ctx.fillStyle = "#dc2626"; ctx.fillRect(w * 0.5 + 14, ky + 70, 9, 9);
-
-        // 瓦屋根・軒下
-        ctx.fillStyle = "#292524"; ctx.fillRect(-20, 0, w + 40, 28);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(-20, 26, w + 40, 6);
-
-        // 行灯（左右の柱際）
-        for (const lx of [w * 0.12, w * 0.88]) {
-          const ly = groundY - 56;
-          ctx.fillStyle = "#1c1917"; ctx.fillRect(lx - 3, ly - 24, 6, 80);
-          ctx.fillStyle = "#fef08a"; ctx.fillRect(lx - 13, ly - 18, 26, 36);
-          ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.5; ctx.strokeRect(lx - 13, ly - 18, 26, 36);
-          ctx.fillStyle = "#dc2626"; ctx.font = "900 11px serif"; ctx.textAlign = "center"; ctx.fillText("不動", lx, ly + 4);
+        // 松の枝シルエット（上部左右）
+        ctx.fillStyle = "rgba(20, 35, 28, 0.72)";
+        for (const side of [-1, 1]) {
+          const sx = side < 0 ? 0 : w;
+          ctx.beginPath(); ctx.ellipse(sx + side * 62, 46, 78, 22, side * -0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(sx + side * 110, 74, 46, 14, side * -0.08, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 畳の床（ヘリ・目地）
+        // 石灯籠（左右・文字なし）
+        for (const lx of [w * 0.22, w * 0.78]) {
+          ctx.fillStyle = "#78716c";
+          ctx.fillRect(lx - 14, groundY - 12, 28, 12);
+          ctx.fillRect(lx - 6, groundY - 40, 12, 28);
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(lx - 10, groundY - 56, 20, 16);
+          ctx.fillStyle = "#57534e";
+          ctx.beginPath(); ctx.moveTo(lx - 22, groundY - 56); ctx.lineTo(lx, groundY - 72); ctx.lineTo(lx + 22, groundY - 56); ctx.closePath(); ctx.fill();
+        }
+
+        // 畳・縁側の床
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
         ctx.fillStyle = "#14532d"; ctx.fillRect(-20, groundY, w + 40, 7);
         ctx.strokeStyle = "rgba(92, 83, 59, 0.45)"; ctx.lineWidth = 1.5;
-        for (let ty = groundY + 26; ty < h + 20; ty += 26) { ctx.beginPath(); ctx.moveTo(-20, ty); ctx.lineTo(w + 20, ty); ctx.stroke(); }
+        for (let tyLine = groundY + 26; tyLine < h + 20; tyLine += 26) { ctx.beginPath(); ctx.moveTo(-20, tyLine); ctx.lineTo(w + 20, tyLine); ctx.stroke(); }
       }
 
       function drawWeaponShape(weapon, facing, swing = 0) {
