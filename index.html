@@ -436,6 +436,7 @@
   <script>
     (function () {
       const TOTAL_STAGES = 25;
+      const PERMANENT_ROBO_KEY = "fudokai_robo_unlocked_permanent_v1";
       const titleScreen = document.getElementById("titleScreen");
       const selectScreen = document.getElementById("selectScreen");
       const shopScreen = document.getElementById("shopScreen");
@@ -527,8 +528,27 @@
       let bgmTimer = null;
       let bgmStep = 0;
 
+      // 1〜15面 通常BGM
       const NORMAL_MELODY = [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 784, 1046, 880, 784, 659];
       const NORMAL_BASS   = [261, 261, 329, 329, 349, 349, 392, 392, 261, 261, 294, 294, 329, 329, 392, 196];
+
+      // 16〜22面 軽快なバトル音楽
+      const UPBEAT_MELODY = [659, 784, 988, 784, 1046, 988, 880, 784, 659, 880, 1046, 1175, 1046, 988, 880, 784];
+      const UPBEAT_BASS   = [330, 0, 392, 330, 440, 0, 392, 330, 294, 0, 392, 440, 392, 330, 294, 220];
+
+      // 20面ボス お祭り音楽
+      const MATSURI_MELODY = [784, 880, 1046, 880, 1175, 1046, 880, 784, 659, 784, 880, 1046, 1175, 1318, 1046, 784];
+      const MATSURI_BASS   = [196, 0, 196, 392, 220, 0, 220, 392, 196, 0, 294, 392, 196, 0, 196, 147];
+
+      // 23〜24面 神殿風BGM
+      const TEMPLE_MELODY = [587, 0, 880, 784, 659, 0, 784, 587, 523, 0, 784, 659, 587, 0, 440, 0];
+      const TEMPLE_BASS   = [147, 0, 0, 147, 165, 0, 0, 165, 131, 0, 0, 131, 110, 0, 0, 110];
+
+      // 25面 壮大な神の音楽
+      const GOD_MELODY = [523, 784, 1046, 1175, 1318, 1568, 1318, 1175, 1046, 1318, 1568, 1760, 1568, 1318, 1175, 1046];
+      const GOD_BASS   = [131, 131, 262, 131, 147, 147, 294, 147, 165, 165, 330, 165, 196, 196, 392, 131];
+
+      // ボス戦（5・10・15面）
       const BOSS_MELODY   = [440, 440, 523, 440, 587, 523, 494, 440, 392, 440, 494, 523, 659, 587, 523, 494];
       const BOSS_BASS     = [110, 110, 110, 130, 147, 147, 130, 110, 98, 98, 110, 123, 130, 147, 165, 110];
 
@@ -570,6 +590,52 @@
         } catch {}
       }
 
+      // 必殺技ボイス「やー！」
+      function playSpecialVoiceYaa(charId) {
+        if (!bgmEnabled) return;
+        try {
+          if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance("やー！");
+            utter.lang = "ja-JP";
+            utter.pitch = charId === "gyan" ? 0.72 : charId === "robo" ? 0.55 : charId === "saneo" ? 1.25 : 1.05;
+            utter.rate = 1.15;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch {}
+
+        // 合成気合ボイス（環境でTTSが鳴らない場合の保険＆迫力補強）
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const form = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          const baseFreq = charId === "gyan" ? 150 : charId === "robo" ? 120 : charId === "saneo" ? 235 : 205;
+          osc.frequency.setValueAtTime(baseFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.32, t + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, t + 0.34);
+
+          form.type = "bandpass";
+          form.frequency.setValueAtTime(950, t);
+          form.frequency.exponentialRampToValueAtTime(1450, t + 0.14);
+          form.Q.setValueAtTime(2.6, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+
+          osc.connect(form);
+          form.connect(gain);
+          gain.connect(bgmGain || audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.4);
+        } catch {}
+      }
+
       function playDarkEnemyAppearSe() {
         playTone(92, 0.45, "sawtooth", 0.12, 0);
         playTone(97.5, 0.45, "sawtooth", 0.09, 0.05);
@@ -592,15 +658,54 @@
         if (bgmTimer) return;
         bgmTimer = setInterval(() => {
           if (!bgmEnabled || inSelect || inShop || gameOver || winBanner.active || enemyReveal.active || player.defeated) return;
-          const boss = isBossStage(prog.stage);
+          const st = prog.stage;
+          const boss = isBossStage(st);
           const awakened = boss && enemy.awakened;
-          const mel = boss ? BOSS_MELODY : NORMAL_MELODY;
-          const bass = boss ? BOSS_BASS : NORMAL_BASS;
-          const m = mel[bgmStep % mel.length] * (awakened ? 1.06 : 1);
-          const b = bass[bgmStep % bass.length];
-          playTone(m, boss ? 0.14 : 0.12, boss ? "sawtooth" : "triangle", boss ? (awakened ? 0.09 : 0.075) : 0.068);
-          if (b > 0) playTone(b, 0.14, boss ? "square" : "sine", boss ? 0.075 : 0.09);
-          if (bgmStep % 2 === 1) playTone(boss ? 1800 : 2600, 0.035, "square", 0.028);
+
+          if (st === TOTAL_STAGES) {
+            // 25面：壮大な神の音楽
+            const m = GOD_MELODY[bgmStep % GOD_MELODY.length];
+            const b = GOD_BASS[bgmStep % GOD_BASS.length];
+            playTone(m, 0.26, "triangle", awakened ? 0.105 : 0.092);
+            playTone(m * 0.5, 0.30, "sine", 0.075);
+            if (bgmStep % 2 === 0) playTone(m * 1.5, 0.18, "sine", 0.032, 0.06);
+            if (b > 0) playTone(b, 0.28, "sawtooth", 0.065);
+          } else if (st === 23 || st === 24) {
+            // 23〜24面：神殿風
+            const m = TEMPLE_MELODY[bgmStep % TEMPLE_MELODY.length];
+            const b = TEMPLE_BASS[bgmStep % TEMPLE_BASS.length];
+            playTone(m, 0.28, "sine", 0.095);
+            if (m > 0) playTone(m * 2, 0.22, "triangle", 0.025, 0.08);
+            if (b > 0) playTone(b, 0.32, "triangle", 0.08);
+          } else if (st === 20) {
+            // 20面ボス：お祭り音楽
+            const m = MATSURI_MELODY[bgmStep % MATSURI_MELODY.length] * (awakened ? 1.05 : 1);
+            const b = MATSURI_BASS[bgmStep % MATSURI_BASS.length];
+            playTone(m, 0.12, "square", 0.068);
+            if (b > 0) playTone(b, 0.14, "triangle", 0.11);
+            if (bgmStep % 2 === 0) playTone(2400, 0.03, "square", 0.042);
+          } else if (st >= 16 && st <= 22) {
+            // 16〜22面：軽快なバトル音楽
+            const m = UPBEAT_MELODY[bgmStep % UPBEAT_MELODY.length] * (awakened ? 1.05 : 1);
+            const b = UPBEAT_BASS[bgmStep % UPBEAT_BASS.length];
+            playTone(m, 0.11, "triangle", 0.088);
+            if (b > 0) playTone(b, 0.11, "square", 0.062);
+            if (bgmStep % 2 === 1) playTone(3200, 0.025, "square", 0.024);
+          } else if (boss) {
+            const mel = BOSS_MELODY;
+            const bass = BOSS_BASS;
+            const m = mel[bgmStep % mel.length] * (awakened ? 1.06 : 1);
+            const b = bass[bgmStep % bass.length];
+            playTone(m, 0.14, "sawtooth", awakened ? 0.09 : 0.075);
+            if (b > 0) playTone(b, 0.14, "square", 0.075);
+            if (bgmStep % 2 === 1) playTone(1800, 0.035, "square", 0.028);
+          } else {
+            const m = NORMAL_MELODY[bgmStep % NORMAL_MELODY.length];
+            const b = NORMAL_BASS[bgmStep % NORMAL_BASS.length];
+            playTone(m, 0.12, "triangle", 0.068);
+            if (b > 0) playTone(b, 0.14, "sine", 0.09);
+            if (bgmStep % 2 === 1) playTone(2600, 0.035, "square", 0.028);
+          }
           bgmStep++;
         }, 135);
       }
@@ -678,9 +783,16 @@
         };
       }
 
-      const STORAGE_KEY = "fudokai_kumite_v28_wa_bg_nolett";
-      const RUNTIME_KEY = "fudokai_kumite_runtime_v28_wa_bg_nolett";
+      const STORAGE_KEY = "fudokai_kumite_v29_perm_robo_voice";
+      const RUNTIME_KEY = "fudokai_kumite_runtime_v29_perm_robo_voice";
       const LEADERBOARD_KEY = "fudokai_kumite_hall_of_fame_v2";
+
+      function readPermanentRoboUnlocked() {
+        try { return localStorage.getItem(PERMANENT_ROBO_KEY) === "1"; } catch { return false; }
+      }
+      function writePermanentRoboUnlocked() {
+        try { localStorage.setItem(PERMANENT_ROBO_KEY, "1"); } catch {}
+      }
 
       const defaultSave = {
         playerName: "拳士", level: 1, xp: 0, nextXp: 100, stage: 1, charId: "nopita", score: 0, bestScore: 0,
@@ -688,13 +800,16 @@
         hasHachimaki: false, hasBlackBelt: false, tandenLv: 0, hasAmulet: false, unlockedRobo: false,
       };
       function loadSave() {
+        const permRobo = readPermanentRoboUnlocked();
         try {
           const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-          if (!raw) return { ...defaultSave };
+          if (!raw) return { ...defaultSave, unlockedRobo: permRobo };
           const charId = CHAR_SPECS[raw.charId] ? raw.charId : "nopita";
           const stage = Math.max(1, Math.min(TOTAL_STAGES, Number(raw.stage) || 1));
           const hasSword = Boolean(raw.hasSword);
           const swordEquipped = hasSword ? (typeof raw.swordEquipped === "boolean" ? raw.swordEquipped : true) : false;
+          const unlockedRobo = Boolean(raw.unlockedRobo) || permRobo;
+          if (unlockedRobo) writePermanentRoboUnlocked();
           return {
             ...defaultSave,
             ...raw,
@@ -704,12 +819,15 @@
             stage,
             hasSword,
             swordEquipped,
-            charId: (charId === "robo" && !raw.unlockedRobo) ? "nopita" : charId,
+            unlockedRobo,
+            charId: (charId === "robo" && !unlockedRobo) ? "nopita" : charId,
           };
-        } catch { return { ...defaultSave }; }
+        } catch { return { ...defaultSave, unlockedRobo: permRobo }; }
       }
       function writeSave() {
         try {
+          if (prog.unlockedRobo) writePermanentRoboUnlocked();
+          prog.unlockedRobo = Boolean(prog.unlockedRobo) || readPermanentRoboUnlocked();
           prog.xp = Math.max(0, Number(prog.xp) || 0);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
         } catch {}
@@ -735,11 +853,12 @@
       syncCharBodyClass();
 
       function syncRoboCardUi() {
+        prog.unlockedRobo = Boolean(prog.unlockedRobo) || readPermanentRoboUnlocked();
         const card = document.getElementById("roboCard");
         const role = document.getElementById("roboRole");
         if (!card) return;
         card.classList.toggle("locked", !prog.unlockedRobo);
-        if (role) role.textContent = prog.unlockedRobo ? "シークレット解放済" : `${TOTAL_STAGES}面クリア解放`;
+        if (role) role.textContent = prog.unlockedRobo ? "永続解放済" : `${TOTAL_STAGES}面クリア解放`;
       }
       syncRoboCardUi();
 
@@ -1260,9 +1379,11 @@
         if (enemy.hp <= 0 && enemy.alive && !enemy.defeated) {
           enemy.defeated = true; enemy.defeatTimer = ENEMY_DEFEAT_DURATION;
           enemy.aiState = "idle"; enemy.guardTimer = 0; bossChargeTimer = 0; pendingBossSpecial = false; hazards.length = 0;
-          if (enemy.stage >= TOTAL_STAGES && !prog.unlockedRobo) {
-            prog.unlockedRobo = true; syncRoboCardUi();
-            addPopup(player.x, player.y - 145, "不動ロボ 解放!!", "#22d3ee");
+          if (enemy.stage >= TOTAL_STAGES) {
+            prog.unlockedRobo = true;
+            writePermanentRoboUnlocked();
+            syncRoboCardUi();
+            addPopup(player.x, player.y - 145, "不動ロボ 永続解放!!", "#22d3ee");
           }
           addSparks(enemy.x, enemy.y - 48, "#facc15", 22); addPopup(enemy.x, enemy.y - 115, "KO!!", "#facc15");
           playTone(392, 0.14, "sawtooth", 0.1, 0); playTone(293, 0.18, "sawtooth", 0.1, 0.12); playTone(196, 0.28, "triangle", 0.11, 0.25);
@@ -1306,7 +1427,9 @@
         if (isSpecial) {
           if (player.special < player.maxSpecial) { addPopup(player.x, player.y - 95, `SP ${Math.floor(player.special)}%`, "#38bdf8"); return; }
           player.special = 0; specialChargeTimer = 0.56; pendingSpecialCharId = prog.charId;
-          triggerCutin(prog.charId); playTone(140, 0.22, "sawtooth", 0.09, 0); playTone(280, 0.25, "triangle", 0.09, 0.18);
+          triggerCutin(prog.charId);
+          playSpecialVoiceYaa(prog.charId);
+          playTone(140, 0.22, "sawtooth", 0.09, 0); playTone(280, 0.25, "triangle", 0.09, 0.18);
           updateHud(); return;
         }
 
@@ -1464,7 +1587,7 @@
         card.addEventListener("click", () => {
           const cid = card.dataset.char;
           if (cid === "robo" && !prog.unlockedRobo) {
-            alert(`${TOTAL_STAGES}面をクリアすると「不動ロボ」が解放されます！`);
+            alert(`${TOTAL_STAGES}面をクリアすると「不動ロボ」が永続解放されます！`);
             return;
           }
           selectedCharId = cid; prog.charId = selectedCharId; syncCharBodyClass(); writeSave(); syncStatsForLevel(true);
@@ -1594,7 +1717,6 @@
       }
 
       function drawStageBackground(w, h, groundY, stage, isBoss) {
-        // 最終25面（既存のまま）
         if (stage === TOTAL_STAGES) {
           const divine = ctx.createLinearGradient(0, 0, 0, groundY);
           divine.addColorStop(0, "#fef9c3"); divine.addColorStop(0.5, "#f59e0b"); divine.addColorStop(1, "#78350f");
@@ -1612,7 +1734,6 @@
           return;
         }
 
-        // 23〜24面：神殿風（文字なし）
         if (stage === 23 || stage === 24) {
           const templeSky = ctx.createLinearGradient(0, 0, 0, groundY);
           templeSky.addColorStop(0, stage === 23 ? "#1e1b4b" : "#172554");
@@ -1659,7 +1780,6 @@
           return;
         }
 
-        // ボス戦（5・10・15・20面：既存のまま）
         if (isBoss && [5, 10, 15, 20].includes(stage)) {
           const skullBg = ctx.createLinearGradient(0, 0, 0, groundY);
           skullBg.addColorStop(0, "#140614"); skullBg.addColorStop(0.55, "#4c0519"); skullBg.addColorStop(1, "#1c1917");
@@ -1684,31 +1804,27 @@
           return;
         }
 
-        // 通常ステージ：文字なしの和風背景（竹林・鳥居・松・石灯籠・畳）
         const band = Math.floor((stage - 1) / 5) % 4;
         const skyPalettes = [
-          ["#1e3a2f", "#4d7c6f", "#d8e2dc"], // 竹林の朝霧
-          ["#2b2d42", "#8d5b6c", "#f3c69f"], // 夕凪の鳥居
-          ["#1b365d", "#4a777a", "#cde0d8"], // 湖畔の松原
-          ["#231942", "#5e548e", "#e0b1cb"], // 宵闇の庭
+          ["#1e3a2f", "#4d7c6f", "#d8e2dc"],
+          ["#2b2d42", "#8d5b6c", "#f3c69f"],
+          ["#1b365d", "#4a777a", "#cde0d8"],
+          ["#231942", "#5e548e", "#e0b1cb"],
         ];
         const [cTop, cMid, cBot] = skyPalettes[band];
         const sky = ctx.createLinearGradient(0, 0, 0, groundY);
         sky.addColorStop(0, cTop); sky.addColorStop(0.55, cMid); sky.addColorStop(1, cBot);
         ctx.fillStyle = sky; ctx.fillRect(-20, -20, w + 40, groundY + 20);
 
-        // 月・太陽
         ctx.fillStyle = band === 3 ? "rgba(254, 249, 195, 0.85)" : "rgba(255, 247, 237, 0.58)";
         ctx.beginPath(); ctx.arc(w * 0.76, groundY * 0.24, 34, 0, Math.PI * 2); ctx.fill();
 
-        // 遠景の山並み
         ctx.fillStyle = "rgba(20, 30, 28, 0.45)";
         ctx.beginPath(); ctx.moveTo(-20, groundY);
         ctx.lineTo(w * 0.16, groundY * 0.65); ctx.lineTo(w * 0.38, groundY * 0.79);
         ctx.lineTo(w * 0.62, groundY * 0.56); ctx.lineTo(w * 0.84, groundY * 0.74);
         ctx.lineTo(w + 20, groundY * 0.62); ctx.lineTo(w + 20, groundY); ctx.closePath(); ctx.fill();
 
-        // 朱色の鳥居（中央奥・文字なし）
         const tx = w * 0.5, ty = groundY;
         ctx.fillStyle = "#b91c1c";
         ctx.fillRect(tx - 58, ty - 118, 12, 118);
@@ -1718,7 +1834,6 @@
         ctx.fillStyle = "#1c1917";
         ctx.fillRect(tx - 88, ty - 130, 176, 8);
 
-        // 竹林（左右）
         const drawBamboo = (bx, bw, color) => {
           ctx.fillStyle = color;
           ctx.fillRect(bx, -10, bw, groundY + 10);
@@ -1729,7 +1844,6 @@
           drawBamboo(w * r, 10, r < 0.5 ? "#2d5a4c" : "#23493d");
         }
 
-        // 松の枝シルエット（上部左右）
         ctx.fillStyle = "rgba(20, 35, 28, 0.72)";
         for (const side of [-1, 1]) {
           const sx = side < 0 ? 0 : w;
@@ -1737,7 +1851,6 @@
           ctx.beginPath(); ctx.ellipse(sx + side * 110, 74, 46, 14, side * -0.08, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 石灯籠（左右・文字なし）
         for (const lx of [w * 0.22, w * 0.78]) {
           ctx.fillStyle = "#78716c";
           ctx.fillRect(lx - 14, groundY - 12, 28, 12);
@@ -1748,7 +1861,6 @@
           ctx.beginPath(); ctx.moveTo(lx - 22, groundY - 56); ctx.lineTo(lx, groundY - 72); ctx.lineTo(lx + 22, groundY - 56); ctx.closePath(); ctx.fill();
         }
 
-        // 畳・縁側の床
         const tatami = ctx.createLinearGradient(0, groundY, 0, h);
         tatami.addColorStop(0, "#b8ab7e"); tatami.addColorStop(0.55, "#c9be93"); tatami.addColorStop(1, "#a3986c");
         ctx.fillStyle = tatami; ctx.fillRect(-20, groundY, w + 40, h - groundY + 40);
